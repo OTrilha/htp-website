@@ -81,6 +81,7 @@ export default async function Home() {
               <NotifySignup variant="hero" />
             </div>
           </div>
+          <div className="hero-mat" aria-hidden="true" />
         </ScrollHero>
 
         {/* A HISTÓRIA — the whole event told by one system of squares */}
