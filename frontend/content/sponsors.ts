@@ -74,6 +74,16 @@ export const sponsors: readonly Sponsor[] = [
     scale: 1.15,
   },
   {
+    name: "Norte Ventures",
+    tier: "sponsor",
+    hover: "text",
+    url: "https://www.norte.ventures",
+    logo: "/images/sponsors/norte-ventures.png",
+    width: 703,
+    height: 427,
+    scale: 1.6,
+  },
+  {
     name: "Fundação Behring",
     tier: "supporter",
     hover: "text",
