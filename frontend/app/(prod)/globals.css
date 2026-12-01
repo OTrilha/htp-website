@@ -107,7 +107,11 @@ a:hover {
   transform: translate(-50%, -50%) scale(var(--hero-zoom))
     rotate(var(--hero-rotation));
   transform-origin: center;
-  will-change: transform;
+  /* No will-change: as its own layer the blades were rastered at the zoom of
+     the moment (up to ~6x, a texture many times the screen), and coming back
+     fast from the bottom of the page Chrome could not raster it in time: the
+     hero drew black or in bands. Repainting at screen size each frame is
+     cheaper. */
 }
 
 /* Light rays stay behind the copy and leave the center of the tunnel dark. */
