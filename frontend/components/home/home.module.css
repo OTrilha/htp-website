@@ -645,8 +645,17 @@
   background: transparent;
 }
 
+/* Only the colour logo fades; it sits on top of the rest logo and covers it.
+   The rest logo drops out at once when the colour is fully in, and comes back
+   at once on leaving, under the fading colour. Fading both at the same time
+   left each at half opacity midway and the logo dimmed for a few frames. */
+.sponsorsSection .logoRest {
+  transition: none;
+}
+
 .sponsorsSection .logoCell:hover .logoRest {
   opacity: 0;
+  transition: opacity 0s 0.35s;
 }
 
 /* Single-colour logos have no hover image: the rest logo stays put. */
