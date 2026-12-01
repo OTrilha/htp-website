@@ -125,4 +125,13 @@ export const sponsors: readonly Sponsor[] = [
     width: 600,
     height: 131,
   },
+  {
+    name: "Canastra Ventures",
+    tier: "supporter",
+    hover: "original",
+    url: "https://www.canastra.ventures",
+    logo: "/images/sponsors/canastra.png",
+    width: 478,
+    height: 121,
+  },
 ] as const;
