@@ -619,7 +619,17 @@
   filter: none;
 }
 
+/* A true crossfade: the colour logo adds its light to the rest logo instead
+   of covering it, so at any point of the fade the two sum to one. With plain
+   opacity both sat at half midway: shared parts (the lettering) dimmed, and
+   the white outline showed through the colour. Isolated so the sum is taken
+   between the two logos only. */
+.sponsorsSection .logoCell {
+  isolation: isolate;
+}
+
 .sponsorsSection .logoHover {
+  mix-blend-mode: plus-lighter;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -645,17 +655,8 @@
   background: transparent;
 }
 
-/* Only the colour logo fades; it sits on top of the rest logo and covers it.
-   The rest logo drops out at once when the colour is fully in, and comes back
-   at once on leaving, under the fading colour. Fading both at the same time
-   left each at half opacity midway and the logo dimmed for a few frames. */
-.sponsorsSection .logoRest {
-  transition: none;
-}
-
 .sponsorsSection .logoCell:hover .logoRest {
   opacity: 0;
-  transition: opacity 0s 0.35s;
 }
 
 /* Single-colour logos have no hover image: the rest logo stays put. */
