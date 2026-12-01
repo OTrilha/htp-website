@@ -112,7 +112,8 @@
 }
 
 @media (min-width: 1024px) {
-  .sponsorTier[data-tier="sponsor"] .logoGrid {
+  .sponsorTier[data-tier="sponsor"] .logoGrid,
+  .sponsorTier[data-tier="supporter"] .logoGrid {
     grid-template-columns: repeat(5, 1fr);
   }
 }
