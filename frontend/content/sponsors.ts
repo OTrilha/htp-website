@@ -76,13 +76,15 @@ export const sponsors: readonly Sponsor[] = [
   {
     name: "Fundação Behring",
     tier: "supporter",
-    hover: "text",
-    tones: true,
+    hover: "original",
     onDark: { src: "/images/sponsors/behring-branco.png", width: 1200, height: 344 },
     url: "https://fundacaobehring.org",
-    logo: "/images/sponsors/behring.png",
-    width: 572,
-    height: 168,
+    // The white file's lettering with the colour mark set in its place, so
+    // rest and hover share one geometry (the official colour file is drawn
+    // ~3.5% smaller and the logo shrank on hover).
+    logo: "/images/sponsors/behring-cor.png",
+    width: 1200,
+    height: 344,
     scale: 1.2,
   },
   {
