@@ -137,11 +137,9 @@ export default async function Home() {
               {t.schedule.days.map((day, index) => (
                 <article key={day.number} className={styles.day} data-reveal={80 + index * 80}>
                   <header className={styles.dayHead}>
-                    <span className={styles.dayNumber} aria-hidden="true">
-                      {day.number}
-                    </span>
+                    <span className={styles.dayDate}>{day.date}</span>
                     <p className={styles.dayMeta}>
-                      <span>{day.date}</span>
+                      <span aria-hidden="true">{day.number}</span>
                       <span className={styles.dayAccess}>{day.access}</span>
                     </p>
                   </header>

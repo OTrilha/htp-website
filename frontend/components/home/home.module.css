@@ -228,8 +228,9 @@
   gap: 24px;
 }
 
-.dayNumber {
-  font-size: clamp(72px, 9vw, 136px);
+.dayDate {
+  font-size: clamp(56px, 7vw, 112px);
+  white-space: nowrap;
   font-weight: 800;
   line-height: 0.8;
   letter-spacing: -0.05em;
@@ -243,6 +244,8 @@
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .dayAccess {
