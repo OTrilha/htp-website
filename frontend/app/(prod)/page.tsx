@@ -107,14 +107,15 @@ export default async function Home() {
             </div>
             <div>
               <dt>{locale === "pt" ? "Participantes" : "Participants"}</dt>
-              {/* One line per day, the day at the same size as its number. */}
-              <dd className={styles.ticketDay}>
+              <dd className={styles.nowrap}>
                 <span data-count={200} data-prefix="+">
                   +200
                 </span>{" "}
-                {locale === "pt" ? "no Dia 1" : "on Day 1"}
+                · 100
               </dd>
-              <dd className={styles.ticketDay}>100 {locale === "pt" ? "no Dia 2" : "on Day 2"}</dd>
+              <dd className={styles.ticketNote}>
+                {locale === "pt" ? "Dia 1 · Dia 2" : "Day 1 · Day 2"}
+              </dd>
             </div>
             <div>
               <dt>{locale === "pt" ? "Custo" : "Cost"}</dt>

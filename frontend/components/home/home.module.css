@@ -789,11 +789,6 @@
   color: var(--ink-2);
 }
 
-/* Participants: "+200 no Dia 1" over "100 no Dia 2", all at the value size. */
-.ticket dd.ticketDay {
-  white-space: nowrap;
-}
-
 .nowrap {
   white-space: nowrap;
 }
