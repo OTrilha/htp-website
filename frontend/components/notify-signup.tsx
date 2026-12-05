@@ -160,7 +160,6 @@ export function NotifySignup({ variant = "hero" }: NotifySignupProps) {
     <>
       <button type="button" onClick={open} className={buttonStyles[variant]}>
         {t.signup.button}
-        {variant === "cta" ? <span aria-hidden="true">→</span> : null}
       </button>
 
       {phase !== "closed" ? (

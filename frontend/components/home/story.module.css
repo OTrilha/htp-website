@@ -77,6 +77,30 @@
   color: #aaa;
 }
 
+/* One sentence per line: let the lines run past the paragraph measure. */
+.body[data-lines] {
+  max-width: none;
+}
+
+.title[data-lines] span,
+.body[data-lines] span {
+  display: block;
+}
+
+/* A two-sentence title runs a step smaller so each sentence fits on one
+   line in the copy column, clear of the squares. */
+.title[data-lines] {
+  font-size: clamp(30px, 3.6vw, 56px);
+}
+
+/* On desktop the sentence may run past the 520px column: at this size it
+   still ends left of the squares (which start near 47% of the width). */
+@media (min-width: 900px) {
+  .title[data-lines] span {
+    white-space: nowrap;
+  }
+}
+
 /* Chapter index, right edge. */
 .index {
   position: absolute;

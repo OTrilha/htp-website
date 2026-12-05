@@ -80,7 +80,7 @@ const pt = {
         moments: [
           { time: "Manhã", text: "Abertura e palestras" },
           { time: "Tarde", text: "Talks, painéis e stands das empresas" },
-          { time: "Noite", text: "Revelação do desafio, só para os selecionados" },
+          { time: "Noite", text: "Início do hackathon, só para os selecionados" },
         ],
       },
       {
@@ -93,9 +93,9 @@ const pt = {
         participants: "participantes",
         count: 100,
         moments: [
-          { time: "09h", text: "Começa o código, com mentores nas mesas" },
-          { time: "17h", text: "Entrega e bancas: todo time apresenta" },
-          { time: "20h", text: "Pitch final e premiação" },
+          { time: "Manhã", text: "Coffee break e mentorias" },
+          { time: "Tarde", text: "Mentorias e entrega do projeto" },
+          { time: "Noite", text: "Pitches e premiação" },
         ],
       },
     ],
@@ -104,7 +104,7 @@ const pt = {
     { count: 2, label: "dias de evento" },
     { count: 200, prefix: "+", label: "participantes no dia aberto" },
     { count: 100, label: "participantes no hackathon" },
-    { count: 100, suffix: "%", label: "gratuito", accent: true },
+    { count: 100, suffix: "%", label: "Gratuito", accent: true },
   ],
   when: {
     eyebrow: "Quando",
@@ -319,7 +319,7 @@ const en: Copy = {
         moments: [
           { time: "Morning", text: "Opening and keynotes" },
           { time: "Afternoon", text: "Talks, panels and company booths" },
-          { time: "Evening", text: "The challenge revealed, to the selected only" },
+          { time: "Evening", text: "Hackathon kickoff, for the selected only" },
         ],
       },
       {
@@ -332,9 +332,9 @@ const en: Copy = {
         participants: "participants",
         count: 100,
         moments: [
-          { time: "9am", text: "Coding starts, mentors at the tables" },
-          { time: "5pm", text: "Hand-in and judging: every team presents" },
-          { time: "8pm", text: "Final pitch and prizes" },
+          { time: "Morning", text: "Coffee break and mentoring" },
+          { time: "Afternoon", text: "Mentoring and project hand-in" },
+          { time: "Evening", text: "Pitches and awards" },
         ],
       },
     ],
@@ -343,7 +343,7 @@ const en: Copy = {
     { count: 2, label: "days of event" },
     { count: 200, prefix: "+", label: "participants on the open day" },
     { count: 100, label: "participants in the hackathon" },
-    { count: 100, suffix: "%", label: "free", accent: true },
+    { count: 100, suffix: "%", label: "Free", accent: true },
   ],
   when: {
     eyebrow: "When",
@@ -354,7 +354,7 @@ const en: Copy = {
     venuePending: "The exact venue will be announced soon.",
   },
   organizer: {
-    label: "Organisation",
+    label: "Organization",
     signature: "A {name} project",
     link: "Meet Trilha",
   },
