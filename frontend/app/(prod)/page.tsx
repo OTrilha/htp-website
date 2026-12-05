@@ -98,20 +98,23 @@ export default async function Home() {
             </div>
             <div>
               <dt>{t.when.where}</dt>
-              <dd>{t.meta.locationName}</dd>
+              <dd>
+                {/* "João Pessoa" never splits: "Grande" / "João Pessoa" on two lines at most. */}
+                {t.meta.locationName.replace(/João Pessoa$/, "")}
+                <span className={styles.nowrap}>João Pessoa</span>
+              </dd>
               <dd className={styles.ticketNote}>{t.when.venuePending}</dd>
             </div>
             <div>
               <dt>{locale === "pt" ? "Participantes" : "Participants"}</dt>
-              <dd>
+              {/* One line per day, the day at the same size as its number. */}
+              <dd className={styles.ticketDay}>
                 <span data-count={200} data-prefix="+">
                   +200
                 </span>{" "}
-                · 100
+                {locale === "pt" ? "no Dia 1" : "on Day 1"}
               </dd>
-              <dd className={styles.ticketNote}>
-                {locale === "pt" ? "Dia 01 · Dia 02" : "Day 01 · Day 02"}
-              </dd>
+              <dd className={styles.ticketDay}>100 {locale === "pt" ? "no Dia 2" : "on Day 2"}</dd>
             </div>
             <div>
               <dt>{locale === "pt" ? "Custo" : "Cost"}</dt>

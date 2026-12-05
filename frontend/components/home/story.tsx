@@ -12,19 +12,28 @@ import styles from "./story.module.css";
  * Positions are interpolated between formations by scroll; nothing is cut.
  */
 
-type Chapter = { key: string; title: string; body: string };
+// `title` or `body` as a list renders one line per item (each sentence stays whole).
+type Chapter = { key: string; title: string | string[]; body: string | string[] };
 
 const COPY: Record<"pt" | "en", Chapter[]> = {
   pt: [
-    { key: "ideia", title: "Tudo começa com uma ideia.", body: "Uma só. Pode ser a sua." },
-    { key: "encontro", title: "De todo o Brasil para João Pessoa.", body: "Estudantes de qualquer curso e cidade, no mesmo lugar." },
-    { key: "dias", title: "Dois dias. Duas portas.", body: "Dia 01, palestras e empresas, aberto a todos. Dia 02, cem selecionados constroem." },
+    { key: "ideia", title: "Tudo começa com uma ideia.", body: "Uma só e pode ser a sua." },
+    { key: "encontro", title: "De todo o Brasil para João Pessoa.", body: ["Estudantes de qualquer curso e cidade, no mesmo lugar."] },
+    {
+      key: "dias",
+      title: ["Um dia para conectar.", "Outro para construir."],
+      body: ["Dia 1, palestras e empresas, aberto a todos.", "Dia 2, hackathon exclusivo, 100 selecionados."],
+    },
     { key: "subir", title: "Hackeie o seu caminho.", body: "Gratuito. De estudantes, para estudantes." },
   ],
   en: [
     { key: "ideia", title: "It starts with one idea.", body: "Just one. It could be yours." },
-    { key: "encontro", title: "From all over Brazil to João Pessoa.", body: "Students from any major and city, in one place." },
-    { key: "dias", title: "Two days. Two doors.", body: "Day 01, talks and companies, open to everyone. Day 02, a hundred selected build." },
+    { key: "encontro", title: "From all over Brazil to João Pessoa.", body: ["Students from any major and city, in one place."] },
+    {
+      key: "dias",
+      title: ["One day to connect.", "Another to build."],
+      body: ["Day 1, talks and companies, open to everyone.", "Day 2, exclusive hackathon, 100 selected."],
+    },
     { key: "subir", title: "Hack your own path.", body: "Free. By students, for students." },
   ],
 };
@@ -352,15 +361,19 @@ export function Story({ id, locale }: { id?: string; locale: "pt" | "en" }) {
   }, []);
 
   return (
-    <section ref={sectionRef} id={id} className={styles.story} aria-label={chapters[chapters.length - 1].title}>
+    <section ref={sectionRef} id={id} className={styles.story} aria-label={[chapters[chapters.length - 1].title].flat().join(" ")}>
       <div className={styles.stage}>
         <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
 
         <div className={styles.copy}>
           {chapters.map((c, i) => (
             <div key={c.key} className={styles.chapter} data-active={i === shown} data-ahead={i > chapter}>
-              <h2 className={styles.title}>{c.title}</h2>
-              <p className={styles.body}>{c.body}</p>
+              <h2 className={styles.title} data-lines={Array.isArray(c.title) || undefined}>
+                {Array.isArray(c.title) ? c.title.map((line) => <span key={line}>{line}</span>) : c.title}
+              </h2>
+              <p className={styles.body} data-lines={Array.isArray(c.body) || undefined}>
+                {Array.isArray(c.body) ? c.body.map((line) => <span key={line}>{line}</span>) : c.body}
+              </p>
             </div>
           ))}
         </div>
