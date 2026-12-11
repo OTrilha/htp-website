@@ -40,7 +40,9 @@ export async function POST(request: Request) {
       consentAccepted: parsed.data.consent,
       userAgent: request.headers.get("user-agent") ?? undefined,
     });
-  } catch {
+  } catch (error) {
+    // Logs the Error with its cause chain (e.g. "fetch failed" → ENOTFOUND) for Vercel logs.
+    console.error("[waitlist] Signup failed:", error);
     return Response.json({ error: GENERIC_SERVER_ERROR }, { status: 500 });
   }
 
