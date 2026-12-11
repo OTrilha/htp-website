@@ -1,4 +1,4 @@
-create table waitlist (
+create table if not exists waitlist (
   id                uuid primary key default gen_random_uuid(),
   email             text        not null unique,
   created_at        timestamptz not null default now(),
@@ -11,9 +11,4 @@ create table waitlist (
   user_agent        text
 );
 
-create index waitlist_created_at_idx on waitlist (created_at desc);
-
-alter table waitlist enable row level security;
-
--- Explicit grant for server-side access (required if "Automatically expose new tables" is off).
-grant select, insert, update, delete on table public.waitlist to service_role;
+create index if not exists waitlist_created_at_idx on waitlist (created_at desc);
