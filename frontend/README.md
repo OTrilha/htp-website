@@ -7,7 +7,7 @@ Landing page for Hack The Path, a hackathon organized by Trilha UFPB in João Pe
 - [Next.js](https://nextjs.org) (App Router, Turbopack)
 - React 19 + TypeScript
 - Tailwind CSS 4
-- Supabase (waitlist storage)
+- Neon Postgres (waitlist storage)
 - Resend (transactional email, optional)
 - PostHog (analytics, optional)
 - Vitest (unit tests)
@@ -37,8 +37,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the site.
 
 See `.env.example` for the full list. In short:
 
-- `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` — waitlist storage
-- `CRON_SECRET` — auth for the GitHub Actions job hitting `/api/cron/keep-warm`
+- `DATABASE_URL` — Neon pooled connection string (schema in `db/waitlist.sql`)
 - `RESEND_*` — optional, waitlist confirmation emails
 - `NEXT_PUBLIC_POSTHOG_*` — optional, analytics
 - `NEXT_PUBLIC_SITE_URL` — canonical URL used in SEO metadata
@@ -55,4 +54,4 @@ public/         Static assets (images, fonts)
 
 ## Deployment
 
-Deployed on [Vercel](https://vercel.com). A GitHub Actions workflow (`.github/workflows/keep-warm.yml`) hits `/api/cron/keep-warm` every 5 days to keep the Supabase project active.
+Deployed on [Vercel](https://vercel.com).

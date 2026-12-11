@@ -9,7 +9,7 @@ Landing page with event info, sponsors, FAQ.
 ```bash
 cd frontend
 npm i
-cp .env.example .env.local   # Supabase keys
+cp .env.example .env.local   # DATABASE_URL
 npm run dev
 ```
 
