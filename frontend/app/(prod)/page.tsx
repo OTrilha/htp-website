@@ -7,7 +7,6 @@ import { Story } from "@/components/home/story";
 import { HomeSponsors } from "@/components/home/sponsors";
 import styles from "@/components/home/home.module.css";
 import { LanguageSwitch } from "@/components/language-switch";
-import { NotifySignup } from "@/components/notify-signup";
 import { ScrollEffects } from "@/components/scroll-effects";
 import { HeroOpen } from "@/components/home/hero-open";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -78,7 +77,12 @@ export default async function Home() {
                   {t.hero.strong} <span className="hero-title-break">{t.hero.strongBreak}</span>
                 </strong>
               </h1>
-              <NotifySignup variant="hero" />
+              <Link
+                href="/register"
+                className="inline-flex items-center justify-center rounded-full bg-white px-8 py-[16px] text-[16px] font-bold tracking-[0.02em] text-black transition-colors hover:bg-htp-blue hover:opacity-100 sm:px-10 sm:py-[18px] sm:text-[17px]"
+              >
+                {t.cta.button}
+              </Link>
             </div>
           </div>
           <div className="hero-mat" aria-hidden="true" />
@@ -187,7 +191,12 @@ export default async function Home() {
                 {t.cta.body}
               </p>
               <div data-reveal={240}>
-                <NotifySignup variant="cta" />
+                <Link
+                  href="/register"
+                  className="inline-flex items-center justify-center rounded-full bg-htp-blue px-8 py-[16px] text-[16px] font-bold tracking-[0.02em] text-black transition-colors hover:bg-white hover:opacity-100 sm:px-11 sm:py-[18px] sm:text-[17px]"
+                >
+                  {t.cta.button}
+                </Link>
               </div>
             </div>
             <div data-reveal={120} className={styles.ctaTile} aria-hidden="true">

@@ -10,6 +10,11 @@ export type AnalyticsEvents = {
   waitlist_joined: { source: string };
   waitlist_failed: { source: string; reason: WaitlistFailureReason };
   waitlist_invite_copied: { source: string };
+  registration_team_created: Record<string, never>;
+  registration_step: { step: string };
+  registration_submitted: Record<string, never>;
+  registration_team_submitted: { size: number };
+  registration_failed: { step: "team" | "application" | "submit"; reason: WaitlistFailureReason };
   faq_opened: { question: string; position: number };
   section_viewed: { section: string };
   sponsor_clicked: { sponsor: string };

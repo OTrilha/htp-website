@@ -1,7 +1,5 @@
 export const privacyConfig = {
-  controllerName:
-    "Projeto de extensão Trilha da Universidade Federal da Paraíba (UFPB)",
-  controllerEmail: "contato.trilhaufpb@gmail.com",
+  controllerEmail: "hackthepath@otrilha.com",
   dataRetentionMonthsAfterEvent: 6,
   waitlistConsentVersion: "v1",
   waitlistConsentLabel:

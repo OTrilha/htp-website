@@ -4,10 +4,9 @@ import type { Metadata } from "next";
 
 import { privacyConfig } from "@/content/privacy";
 import { siteConfig } from "@/content/site";
+import { fill } from "@/lib/fill";
 import { getCopy } from "@/lib/i18n/server";
 
-const fill = (text: string, values: Record<string, string | number>) =>
-  text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getCopy();
@@ -30,7 +29,6 @@ export default async function PrivacyPage() {
   const p = t.privacy;
   const values = {
     name: siteConfig.name,
-    controller: privacyConfig.controllerName,
     months: privacyConfig.dataRetentionMonthsAfterEvent,
   };
 

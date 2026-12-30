@@ -3,7 +3,7 @@ export const siteConfig = {
   shortName: "HTP",
   title: "Hack The Path — O maior hackathon do Nordeste",
   description:
-    "Hackathon gratuito para estudantes, 20 e 21 de fevereiro de 2027, na Grande João Pessoa. Um dia de palestras e empresas, um dia de código. Entre na lista.",
+    "Hackathon gratuito para estudantes, 20 e 21 de fevereiro de 2027, na Grande João Pessoa. Um dia de palestras e empresas, um dia de código. Inscreva-se.",
   tagline: "O maior hackathon da história do Nordeste",
   url:
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
@@ -43,6 +43,8 @@ export const siteConfig = {
     website: "https://www.hackthepath.com.br",
     instagram: "https://instagram.com/trilhaufpb",
     instagramEvent: "https://instagram.com/hackthepath",
+    /** Day 1 (open day) registration lives on Luma; the site form is only for the hackathon. */
+    openDayRegistration: "https://luma.com/wo01e2b9",
   },
   social: {
     twitter: "@trilhaufpb",
