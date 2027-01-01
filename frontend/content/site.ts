@@ -43,8 +43,6 @@ export const siteConfig = {
     website: "https://www.hackthepath.com.br",
     instagram: "https://instagram.com/trilhaufpb",
     instagramEvent: "https://instagram.com/hackthepath",
-    /** Day 1 (open day) registration lives on Luma; the site form is only for the hackathon. */
-    openDayRegistration: "https://luma.com/wo01e2b9",
   },
   social: {
     twitter: "@trilhaufpb",

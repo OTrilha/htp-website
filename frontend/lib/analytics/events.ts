@@ -14,7 +14,9 @@ export type AnalyticsEvents = {
   registration_step: { step: string };
   registration_submitted: Record<string, never>;
   registration_team_submitted: { size: number };
-  registration_failed: { step: "team" | "application" | "submit"; reason: WaitlistFailureReason };
+  registration_failed: { step: "team" | "application" | "submit" | "day1"; reason: WaitlistFailureReason };
+  registration_day1_submitted: Record<string, never>;
+  registration_day1_duplicate: Record<string, never>;
   faq_opened: { question: string; position: number };
   section_viewed: { section: string };
   sponsor_clicked: { sponsor: string };

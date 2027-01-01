@@ -179,7 +179,7 @@ const pt = {
         date: "20 fev",
         title: "Dia aberto",
         body: "Painéis, talks e stands de empresas. Aberto a todos.",
-        tag: "Inscrever no Luma",
+        tag: "Inscrever no Dia 1",
       },
       hackathon: {
         label: "Dia 1 & Dia 2",
@@ -189,6 +189,48 @@ const pt = {
         tag: "Inscrever equipe",
       },
     },
+      day1: {
+        metaTitle: "Inscrição no Dia 1",
+        metaDescription:
+          "Inscreva-se no dia aberto do Hack The Path, 20 de fevereiro de 2027.",
+        eyebrow: "Dia 1 · 20 fev",
+        headingLine1: "Dia",
+        headingLine2: "aberto.",
+        warning:
+          "Esta inscrição é só para o Dia 1 do evento. Ela não inscreve você no hackathon (Dia 2), que tem inscrição própria e processo seletivo.",
+        intro:
+          "Painéis, talks e stands de empresas, aberto a todos. Preencha seus dados para entrar na lista do dia aberto.",
+        optional: "(opcional)",
+        fields: {
+          name: "Nome completo",
+          email: "E-mail",
+          phone: "Telefone",
+          city: "Cidade",
+          state: "Estado",
+          statePlaceholder: "Selecione",
+          level: "Nível de ensino",
+          institution: "Instituição de ensino",
+          course: "Curso",
+          courseOptional: "Curso (opcional)",
+          linkedin: "LinkedIn (opcional)",
+          linkedinPlaceholder: "linkedin.com/in/seu-perfil",
+        },
+        sponsorsConsent:
+          "Aceito que meus dados sejam compartilhados com os patrocinadores do Hack The Path para recrutamento e contato sobre oportunidades. É opcional e não afeta minha inscrição.",
+        submit: "Inscrever no Dia 1",
+        submitting: "Enviando...",
+        success: {
+          title: "Inscrição recebida.",
+          body: "Recebemos sua inscrição para o Dia 1. A confirmação da vaga chega por e-mail depois da seleção. Fique de olho na caixa de entrada.",
+          back: "Voltar ao início",
+        },
+        duplicate: {
+          title: "Você já está inscrito.",
+          body: "Este e-mail já tem uma inscrição no Dia 1. Não precisa se inscrever de novo.",
+          back: "Voltar ao início",
+        },
+        hackathonLink: "Quer participar do hackathon? Faça a inscrição da sua equipe.",
+      },
     team: {
       metaTitle: "Inscrever equipe",
       eyebrow: "Hackathon",
@@ -213,7 +255,7 @@ const pt = {
           body: "Avaliamos cada participante individualmente e a equipe como um todo.",
         },
       ],
-      note: "São 100 vagas no hackathon, então nem toda equipe entra. Quem não for selecionado ainda pode ir ao dia aberto, com inscrição no Luma.",
+      note: "São 100 vagas no hackathon, então nem toda equipe entra. A inscrição no hackathon não inscreve você no dia aberto (Dia 1): se quiser garantir presença lá, inscreva-se também no Dia 1.",
       formTitle: "Você é o líder?",
       formBody: "Comece por aqui. Você cria a equipe e cada integrante se inscreve pelo link que você vai receber.",
       leaderNameLabel: "Seu nome",
@@ -340,6 +382,8 @@ const pt = {
       taken: "Este e-mail já está inscrito.",
       full: "A equipe ficou completa ou foi enviada enquanto você preenchia. Fale com o líder.",
       forbidden: "Este link de painel não é válido.",
+      full_name: "Informe nome e sobrenome.",
+      invalid_linkedin: "Use um link do LinkedIn.",
     },
   },
   footer: {
@@ -370,7 +414,7 @@ const pt = {
       },
       data: {
         title: "Dados coletados",
-        body: "Na waitlist, coletamos: endereço de e-mail, origem do formulário (seção principal ou chamada final da página), data do consentimento, versão do texto aceito e informações técnicas do navegador (user-agent). Na inscrição do hackathon, coletamos: nome, data de nascimento, e-mail, telefone, instituição, curso, nível de ensino, cargo e empresa (opcional), links (opcionais), tamanho da camisa, as respostas às perguntas de seleção e, do líder, o link do vídeo da equipe. Usamos esses dados para a seleção e a organização do evento. A inscrição no dia aberto é feita no Luma, sob a política de privacidade dele. Não armazenamos endereço IP.",
+        body: "Na waitlist, coletamos: endereço de e-mail, origem do formulário (seção principal ou chamada final da página), data do consentimento, versão do texto aceito e informações técnicas do navegador (user-agent). Na inscrição do hackathon, coletamos: nome, data de nascimento, e-mail, telefone, instituição, curso, nível de ensino, cargo e empresa (opcional), links (opcionais), tamanho da camisa, as respostas às perguntas de seleção e, do líder, o link do vídeo da equipe. Usamos esses dados para a seleção e a organização do evento. Na inscrição do dia aberto (Dia 1), coletamos: nome completo, e-mail, telefone, cidade, estado, nível de ensino, instituição, curso, LinkedIn (opcional), a data e a versão do aceite da política de privacidade, se você aceitou o compartilhamento com os patrocinadores e informações técnicas do navegador (user-agent). Os dados compartilhados com patrocinadores, só de quem aceitou, são usados para recrutamento. Não armazenamos endereço IP.",
       },
       metrics: {
         title: "Métricas de uso",
@@ -577,7 +621,7 @@ const en: Copy = {
         date: "Feb 20",
         title: "Open day",
         body: "Panels, talks and company booths. Open to everyone.",
-        tag: "Register on Luma",
+        tag: "Register for Day 1",
       },
       hackathon: {
         label: "Day 1 & Day 2",
@@ -587,6 +631,48 @@ const en: Copy = {
         tag: "Register a team",
       },
     },
+      day1: {
+        metaTitle: "Day 1 registration",
+        metaDescription:
+          "Register for the Hack The Path open day, February 20, 2027.",
+        eyebrow: "Day 1 · Feb 20",
+        headingLine1: "Open",
+        headingLine2: "day.",
+        warning:
+          "This registration is only for Day 1 of the event. It does not register you for the hackathon (Day 2), which has its own application and selection process.",
+        intro:
+          "Panels, talks and company booths, open to everyone. Fill in your details to join the open day list.",
+        optional: "(optional)",
+        fields: {
+          name: "Full name",
+          email: "Email",
+          phone: "Phone",
+          city: "City",
+          state: "State",
+          statePlaceholder: "Select",
+          level: "Education level",
+          institution: "School or university",
+          course: "Major",
+          courseOptional: "Major (optional)",
+          linkedin: "LinkedIn (optional)",
+          linkedinPlaceholder: "linkedin.com/in/your-profile",
+        },
+        sponsorsConsent:
+          "I agree to share my data with Hack The Path sponsors for recruiting and contact about opportunities. This is optional and does not affect my registration.",
+        submit: "Register for Day 1",
+        submitting: "Sending...",
+        success: {
+          title: "Registration received.",
+          body: "We received your Day 1 registration. Your spot is confirmed by email after the selection. Keep an eye on your inbox.",
+          back: "Back to home",
+        },
+        duplicate: {
+          title: "You are already registered.",
+          body: "This email already has a Day 1 registration. There is no need to register again.",
+          back: "Back to home",
+        },
+        hackathonLink: "Want to join the hackathon? Apply with your team.",
+      },
     team: {
       metaTitle: "Register a team",
       eyebrow: "Hackathon",
@@ -611,7 +697,7 @@ const en: Copy = {
           body: "We assess each participant individually and the team as a whole.",
         },
       ],
-      note: "The hackathon has 100 spots, so not every team gets in. Anyone not selected can still come to the open day by registering on Luma.",
+      note: "The hackathon has 100 spots, so not every team gets in. Registering for the hackathon does not register you for the open day (Day 1): if you want to be there, register for Day 1 as well.",
       formTitle: "Are you the leader?",
       formBody: "Start here. You create the team and each member applies through the link you'll get.",
       leaderNameLabel: "Your name",
@@ -738,6 +824,8 @@ const en: Copy = {
       taken: "This email is already registered.",
       full: "The team filled up or was submitted while you were filling in the form. Talk to your leader.",
       forbidden: "This panel link isn't valid.",
+      full_name: "Enter your first and last name.",
+      invalid_linkedin: "Use a LinkedIn link.",
     },
   },
   footer: {
@@ -768,7 +856,7 @@ const en: Copy = {
       },
       data: {
         title: "Data we collect",
-        body: "For the waitlist, we collect: email address, the form's origin (main section or the page's closing call to action), consent date, the version of the text accepted, and technical browser information (user-agent). For hackathon applications, we collect: name, date of birth, email, phone, institution, major, education level, role and company (optional), links (optional), T-shirt size, the answers to the selection questions and, from the leader, the team video link. We use this data for selection and to run the event. Open day registration happens on Luma, under its own privacy policy. We do not store IP addresses.",
+        body: "For the waitlist, we collect: email address, the form's origin (main section or the page's closing call to action), consent date, the version of the text accepted, and technical browser information (user-agent). For hackathon applications, we collect: name, date of birth, email, phone, institution, major, education level, role and company (optional), links (optional), T-shirt size, the answers to the selection questions and, from the leader, the team video link. We use this data for selection and to run the event. For open day (Day 1) registration, we collect: full name, email, phone, city, state, education level, school or university, major, LinkedIn (optional), the date and version of the privacy policy acceptance, whether you agreed to share data with sponsors, and technical browser information (user-agent). Data shared with sponsors, only from those who agreed, is used for recruiting. We do not store IP addresses.",
       },
       metrics: {
         title: "Usage metrics",

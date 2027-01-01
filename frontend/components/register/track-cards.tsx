@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-
-import { siteConfig } from "@/content/site";
 import { useCopy } from "@/lib/i18n/context";
 
 const rowClass =
   "group grid grid-cols-1 gap-x-8 gap-y-2 border-b border-[#2a2a2a] py-8 text-inherit no-underline transition-colors hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-htp-blue sm:grid-cols-[10rem_minmax(0,1fr)_12rem] sm:items-center";
 
-/** The two ways in, as a ruled list: day 1 on Luma, or the hackathon through a team. */
+/** The two ways in, as a ruled list: the Day 1 form on the site, or the hackathon through a team. */
 export function TrackCards() {
   const { t } = useCopy();
   const { open, hackathon } = t.apply.tracks;
@@ -33,9 +31,9 @@ export function TrackCards() {
 
   return (
     <nav aria-label={t.apply.trackLegend} className="border-t border-[#2a2a2a]">
-      <a href={siteConfig.links.openDayRegistration} target="_blank" rel="noopener noreferrer" className={rowClass}>
+      <Link href="/register/day1" className={rowClass}>
         {row(open)}
-      </a>
+      </Link>
       <Link href="/register/team" className={rowClass}>
         {row(hackathon)}
       </Link>
