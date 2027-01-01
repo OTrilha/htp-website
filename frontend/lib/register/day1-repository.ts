@@ -37,9 +37,22 @@ export type Day1Row = {
   status: Day1Status;
   createdAt: Date;
   source?: string | null;
+  confirmationSentAt?: Date;
 };
 
+export type Day1ResendRecipient = {
+  email: string;
+  name: string;
+  locale: "pt" | "en";
+};
+
+export const DAY1_RESEND_LIMIT = 3;
+export const DAY1_RESEND_WINDOW_MS = 60 * 60 * 1000;
+
 export interface Day1Repository {
+  /** Atomically reserves a resend. Null when the email is unknown or the limit was reached. */
+  claimResend(email: string, now: Date): Promise<Day1ResendRecipient | null>;
+  markConfirmationSent(email: string, at: Date): Promise<void>;
   /** Inserts the registration; `inserted` is false when the email is already registered. */
   insert(input: Day1InsertInput): Promise<{ inserted: boolean }>;
   /** Every registration, oldest first. Used by the approval run. */
@@ -59,6 +72,43 @@ function db() {
 }
 
 export const neonDay1Repository: Day1Repository = {
+  async claimResend(email, now) {
+    const at = now.toISOString();
+    const cutoff = new Date(now.getTime() - DAY1_RESEND_WINDOW_MS).toISOString();
+    const rows = await db()`
+      update day1_registrations
+      set resend_count = case
+            when resend_window_started_at is null or resend_window_started_at <= ${cutoff}::timestamptz then 1
+            else resend_count + 1
+          end,
+          resend_window_started_at = case
+            when resend_window_started_at is null or resend_window_started_at <= ${cutoff}::timestamptz then ${at}::timestamptz
+            else resend_window_started_at
+          end
+      where email = ${email}
+        and (
+          resend_window_started_at is null
+          or resend_window_started_at <= ${cutoff}::timestamptz
+          or resend_count < ${DAY1_RESEND_LIMIT}
+        )
+      returning email, name, locale
+    `;
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      email: String(row.email),
+      name: String(row.name),
+      locale: row.locale === "en" ? "en" : "pt",
+    };
+  },
+
+  async markConfirmationSent(email, at) {
+    await db()`
+      update day1_registrations set confirmation_sent_at = ${at.toISOString()}::timestamptz
+      where email = ${email}
+    `;
+  },
+
   async insert(input) {
     const rows = await db()`
       insert into day1_registrations (
@@ -151,12 +201,35 @@ export function createMemoryDay1Repository(seed: Day1Row[] = []): Day1Repository
   const emails = new Set(seed.map((row) => row.email));
   const imported: HackathonApproved[] = [];
   const records: Day1InsertInput[] = [];
+  const resends = new Map<string, { count: number; startedAt: number }>();
   let counter = 0;
 
   return {
     emails,
     imported,
     records,
+    async claimResend(email, now) {
+      const record = records.find((item) => item.email === email);
+      const importedPerson = imported.find((item) => item.email === email);
+      const row = rows.find((item) => item.email === email);
+      if (!row) return null;
+      const previous = resends.get(email);
+      const active = previous && now.getTime() - previous.startedAt < DAY1_RESEND_WINDOW_MS;
+      if (active && previous.count >= DAY1_RESEND_LIMIT) return null;
+      resends.set(email, {
+        count: active ? previous.count + 1 : 1,
+        startedAt: active ? previous.startedAt : now.getTime(),
+      });
+      return {
+        email: row.email,
+        name: record?.name ?? importedPerson?.name ?? "",
+        locale: (record?.locale ?? importedPerson?.locale) === "en" ? "en" : "pt",
+      };
+    },
+    async markConfirmationSent(email, at) {
+      const row = rows.find((item) => item.email === email);
+      if (row) row.confirmationSentAt = at;
+    },
     async insert(input) {
       if (emails.has(input.email)) return { inserted: false };
       emails.add(input.email);

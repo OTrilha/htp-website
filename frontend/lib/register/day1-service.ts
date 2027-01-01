@@ -68,6 +68,11 @@ export async function registerDay1(
   if (provider.name !== "none") {
     try {
       await provider.send({ to: data.email, ...buildDay1ConfirmationEmail({ name: data.name, locale: data.locale, now }) });
+      try {
+        await repository.markConfirmationSent?.(data.email, now);
+      } catch {
+        console.error("[day1] Could not record confirmation email delivery.");
+      }
     } catch {
       console.error("[day1] Confirmation email failed.");
     }

@@ -112,6 +112,14 @@ O envio fica atrás da interface EmailProvider (lib/register/day1-email.ts). Ele
 | NEXT_PUBLIC_REGISTER_MOCK=1 | em desenvolvimento, guarda as inscrições em memória, sem banco |
 | RESEND_API_KEY, RESEND_FROM_EMAIL | opcionais, para enviar a confirmação |
 
+## Reenvio do e-mail de confirmação
+
+O link "Não recebi meu e-mail de confirmação" abre um painel na própria página do Dia 1. POST /api/register/day1/resend sempre responde com a mesma mensagem, exista ou não a inscrição. O reenvio também funciona depois do encerramento das inscrições.
+
+Limites: 3 reenvios por e-mail a cada hora, controlados no banco por resend_count e resend_window_started_at, e 20 solicitações por IP a cada hora, em memória (melhor esforço em ambiente serverless). confirmation_sent_at guarda o último envio bem-sucedido. Aplique db/day1_registrations.sql novamente se a tabela foi criada antes desses campos.
+
+O WhatsApp de suporte fica em day1SupportWhatsApp, em content/day1.ts.
+
 ## Testar localmente
 
 ~~~bash

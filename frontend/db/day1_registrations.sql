@@ -54,5 +54,11 @@ alter table day1_registrations
   add column if not exists consent_estudar     boolean not null default false,
   add column if not exists consent_estudar_at  timestamptz;
 
+-- Confirmation email delivery and resend limit (3 resends per email per hour window).
+alter table day1_registrations
+  add column if not exists confirmation_sent_at      timestamptz,
+  add column if not exists resend_count              integer not null default 0,
+  add column if not exists resend_window_started_at  timestamptz;
+
 create index if not exists day1_registrations_created_at_idx on day1_registrations (created_at);
 create index if not exists day1_registrations_status_idx on day1_registrations (status);

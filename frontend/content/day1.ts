@@ -4,6 +4,13 @@
  * Edit this list when the recipients change, and bump day1ConsentVersion in
  * content/privacy.ts so new registrations record the new text.
  */
+/** Temporary support WhatsApp ("por enquanto"), international format, digits only. */
+export const day1SupportWhatsApp = "5581992537347";
+
+export function day1SupportWhatsAppUrl(text: string): string {
+  return "https://wa.me/" + day1SupportWhatsApp + "?text=" + encodeURIComponent(text);
+}
+
 export const day1DataRecipients: readonly string[] = [
   "CloudWalk",
   "Tako",

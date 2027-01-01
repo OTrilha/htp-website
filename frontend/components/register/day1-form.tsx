@@ -19,6 +19,7 @@ import {
   type Day1IssueCode,
 } from "@/lib/register/day1-schema";
 
+import { Day1Resend } from "./day1-resend";
 import {
   Choice,
   Field,
@@ -47,6 +48,7 @@ export function Day1Form({
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
   const [level, setLevel] = useState("");
+  const [submittedEmail, setSubmittedEmail] = useState("");
   const [done, setDone] = useState<Done | null>(initiallyClosed ? "closed" : null);
 
   // Closes the form if the page stays open until the deadline.
@@ -106,6 +108,7 @@ export function Day1Form({
     try {
       const { duplicate } = await submitDay1(body as Parameters<typeof submitDay1>[0]);
       capture(duplicate ? "registration_day1_duplicate" : "registration_day1_submitted", {});
+      setSubmittedEmail(body.email.trim());
       setDone(duplicate ? "duplicate" : "created");
     } catch (error) {
       const status = error instanceof Day1ApiError ? error.status : undefined;
@@ -167,6 +170,7 @@ export function Day1Form({
             </Link>
           )}
         </div>
+        <Day1Resend initialEmail={submittedEmail} />
         {registered ? (
           <section className="flex flex-col items-start gap-4">
             <div className="flex w-full flex-col items-start gap-4 rounded-[28px] border-[1.5px] border-[#3a3a3a] bg-[#111] p-8 sm:p-10">
@@ -399,6 +403,7 @@ export function Day1Form({
           {loading ? c.submitting : c.submit}
         </button>
       </form>
+      <Day1Resend />
       {hackathonLink}
     </>
   );
