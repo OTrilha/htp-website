@@ -44,11 +44,19 @@ export async function registerDay1(
     institution: data.institution,
     course: data.course,
     linkedin: data.linkedin,
+    cpf: data.cpf,
+    birthState: data.birthState,
+    currentPeriod: data.currentPeriod,
+    expectedGraduation: data.expectedGraduation,
+    github: data.github,
+    website: data.website,
     locale: data.locale,
     consentPrivacyVersion: privacyConfig.day1ConsentVersion,
     consentPrivacyAt: now,
     consentSponsors: data.consentSponsors,
     consentSponsorsAt: data.consentSponsors ? now : null,
+    consentEstudar: data.consentEstudar,
+    consentEstudarAt: data.consentEstudar ? now : null,
     userAgent: meta.userAgent,
     // Only the approval run creates 'hackathon' rows.
     source: data.source === "hackathon" ? "register" : (data.source ?? "register"),
@@ -60,8 +68,8 @@ export async function registerDay1(
   if (provider.name !== "none") {
     try {
       await provider.send({ to: data.email, ...buildDay1ConfirmationEmail({ name: data.name, locale: data.locale, now }) });
-    } catch (error) {
-      console.error("[day1] Confirmation email failed:", error instanceof Error ? error.message : error);
+    } catch {
+      console.error("[day1] Confirmation email failed.");
     }
   }
 

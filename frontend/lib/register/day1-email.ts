@@ -97,22 +97,22 @@ export function buildDay1ConfirmationEmail({
           greeting: `Hi, ${firstName}!`,
           received: "We received your registration for Day 1 of Hack The Path (February 20, 2027).",
           pending:
-            "This email confirms we received it. Your spot is confirmed only after the hackathon result, around January 21: we will email you to say whether you are approved or on the waitlist.",
+            "This does not guarantee your Day 1 spot yet. Day 1 has limited spots. People approved for the hackathon have a guaranteed spot. The remaining spots are confirmed in order of registration, after the hackathon result (around January 21). You will receive an email telling you whether your spot is confirmed or whether you are on the waitlist.",
           separate:
             "This registration is only for Day 1. It does not register you for the hackathon (Day 2), which has its own application.",
-          calendar: "The attached calendar invite (.ics) saves the date. The venue is Palazzo Cristal Recepções, Cabedelo/PB.",
-          signoff: "See you there,\nHack The Path team",
+          calendar: "The attached calendar invite (.ics) only saves the date and is not a confirmation of your spot. The venue is Palazzo Cristal Recepções, Cabedelo/PB.",
+          signoff: "Best,\nHack The Path team",
         }
       : {
           subject: "Recebemos sua inscrição no Dia 1 — Hack The Path",
           greeting: `Oi, ${firstName}!`,
           received: "Recebemos sua inscrição para o Dia 1 do Hack The Path (20 de fevereiro de 2027).",
           pending:
-            "Este e-mail confirma o recebimento. Sua vaga só é confirmada depois do resultado do hackathon, por volta de 21/01: vamos te avisar por e-mail se você foi aprovado ou se ficou na lista de espera.",
+            "Isso ainda não garante sua vaga no Dia 1. O Dia 1 tem vagas limitadas. Quem for aprovado no hackathon tem vaga garantida. As demais vagas são confirmadas por ordem de inscrição, depois do resultado do hackathon (por volta de 21/01). Você vai receber um e-mail dizendo se sua vaga está confirmada ou se ficou na lista de espera.",
           separate:
             "Esta inscrição é só para o Dia 1. Ela não inscreve você no hackathon (Dia 2), que tem inscrição própria.",
-          calendar: "O convite de calendário em anexo (.ics) guarda a data. O local é o Palazzo Cristal Recepções, Cabedelo/PB.",
-          signoff: "Até lá,\nEquipe Hack The Path",
+          calendar: "O convite de calendário em anexo (.ics) só guarda a data e não confirma sua vaga. O local é o Palazzo Cristal Recepções, Cabedelo/PB.",
+          signoff: "Abraços,\nEquipe Hack The Path",
         };
 
   const paragraphs = [copy.greeting, copy.received, copy.pending, copy.separate, copy.calendar];

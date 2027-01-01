@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { generatedStudentFields } from "@/lib/register/day1-test-data";
+
 import { day1IssuesOf, day1Schema } from "@/lib/register/day1-schema";
 
 const valid = {
@@ -7,6 +9,7 @@ const valid = {
   email: "  Ana@Email.com ",
   phone: "(83) 99999-0000",
   city: "João Pessoa",
+  ...generatedStudentFields,
   state: "PB",
   level: "undergrad",
   institution: "UFPB",

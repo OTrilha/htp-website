@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { generatedStudentFields } from "@/lib/register/day1-test-data";
+
 import type { EmailProvider } from "@/lib/register/day1-email";
 import { createMemoryDay1Repository } from "@/lib/register/day1-repository";
 import { day1Schema } from "@/lib/register/day1-schema";
@@ -10,6 +12,7 @@ const data = day1Schema.parse({
   email: "Ana@Email.com",
   phone: "83999990000",
   city: "João Pessoa",
+  ...generatedStudentFields,
   state: "PB",
   level: "undergrad",
   institution: "UFPB",

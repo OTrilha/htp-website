@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { generatedStudentFields } from "@/lib/register/day1-test-data";
+
 import { POST } from "@/app/api/register/day1/route";
 
 import { getDay1Closing, isDay1Closed } from "./day1-closing";
@@ -12,6 +14,7 @@ const body = {
   email: "ana@example.com",
   phone: "83999990000",
   city: "João Pessoa",
+  ...generatedStudentFields,
   state: "PB",
   level: "undergrad",
   institution: "UFPB",
@@ -82,7 +85,7 @@ describe("Day 1 closing date", () => {
     expect(closed.status).toBe(410);
     expect(await closed.json()).toEqual({
       error: "closed",
-      message: "As inscrições para o Dia 1 estão encerradas. Obrigado pelo seu interesse no Hack The Path.",
+      message: "As inscrições para o Dia 1 estão encerradas. Quem enviou uma inscrição vai receber um e-mail depois do resultado do hackathon (por volta de 21/01), dizendo se a vaga está confirmada ou se ficou na lista de espera.",
     });
 
     const english = await POST(request({ ...body, locale: "en" }));

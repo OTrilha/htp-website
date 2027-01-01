@@ -42,5 +42,17 @@ create table if not exists day1_registrations (
   )
 );
 
+-- Fields requested for Fundação Estudar and profile links. Also adds them if an
+-- earlier version of this table already exists. Hackathon-only rows may leave them null.
+alter table day1_registrations
+  add column if not exists cpf                 text check (cpf is null or cpf ~ '^[0-9]{11}$'),
+  add column if not exists birth_state         text check (birth_state is null or birth_state ~ '^[A-Z]{2}$'),
+  add column if not exists current_period      text,
+  add column if not exists expected_graduation text check (expected_graduation is null or expected_graduation ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'),
+  add column if not exists github              text,
+  add column if not exists website             text,
+  add column if not exists consent_estudar     boolean not null default false,
+  add column if not exists consent_estudar_at  timestamptz;
+
 create index if not exists day1_registrations_created_at_idx on day1_registrations (created_at);
 create index if not exists day1_registrations_status_idx on day1_registrations (status);

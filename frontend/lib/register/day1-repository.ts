@@ -14,6 +14,14 @@ export type Day1InsertInput = {
   institution?: string;
   course?: string;
   linkedin?: string;
+  cpf?: string;
+  birthState?: string;
+  currentPeriod?: string;
+  expectedGraduation?: string;
+  github?: string;
+  website?: string;
+  consentEstudar?: boolean;
+  consentEstudarAt?: Date | null;
   locale: string;
   consentPrivacyVersion: string;
   consentPrivacyAt: Date;
@@ -56,7 +64,8 @@ export const neonDay1Repository: Day1Repository = {
       insert into day1_registrations (
         email, name, phone, city, state, education_level, institution, course, linkedin, locale,
         consent_privacy_version, consent_privacy_at, consent_sponsors, consent_sponsors_at,
-        user_agent, source
+        user_agent, source, cpf, birth_state, current_period, expected_graduation, github, website,
+        consent_estudar, consent_estudar_at
       )
       values (
         ${input.email}, ${input.name}, ${input.phone}, ${input.city}, ${input.state},
@@ -64,7 +73,10 @@ export const neonDay1Repository: Day1Repository = {
         ${input.linkedin ?? null}, ${input.locale},
         ${input.consentPrivacyVersion}, ${input.consentPrivacyAt.toISOString()},
         ${input.consentSponsors}, ${input.consentSponsorsAt?.toISOString() ?? null},
-        ${input.userAgent ?? null}, ${input.source ?? null}
+        ${input.userAgent ?? null}, ${input.source ?? null},
+        ${input.cpf ?? null}, ${input.birthState ?? null}, ${input.currentPeriod ?? null},
+        ${input.expectedGraduation ?? null}, ${input.github ?? null}, ${input.website ?? null},
+        ${input.consentEstudar ?? false}, ${input.consentEstudarAt?.toISOString() ?? null}
       )
       on conflict (email) do nothing
       returning id
@@ -134,18 +146,21 @@ export const neonDay1Repository: Day1Repository = {
  * NEXT_PUBLIC_REGISTER_MOCK=1 outside production (see getDay1Repository).
  * It lives for as long as the dev server process does.
  */
-export function createMemoryDay1Repository(seed: Day1Row[] = []): Day1Repository & { emails: Set<string>; imported: HackathonApproved[] } {
+export function createMemoryDay1Repository(seed: Day1Row[] = []): Day1Repository & { emails: Set<string>; imported: HackathonApproved[]; records: Day1InsertInput[] } {
   const rows = [...seed];
   const emails = new Set(seed.map((row) => row.email));
   const imported: HackathonApproved[] = [];
+  const records: Day1InsertInput[] = [];
   let counter = 0;
 
   return {
     emails,
     imported,
+    records,
     async insert(input) {
       if (emails.has(input.email)) return { inserted: false };
       emails.add(input.email);
+      records.push({ ...input });
       counter += 1;
       rows.push({ id: `mock-${counter}`, email: input.email, status: "pending", createdAt: new Date() });
       return { inserted: true };

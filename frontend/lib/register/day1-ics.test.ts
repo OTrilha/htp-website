@@ -23,7 +23,15 @@ describe("day 1 calendar invite", () => {
     const email = buildDay1ConfirmationEmail({ name: "Ana Lima" });
     expect(email.text).toContain("Oi, Ana!");
     expect(email.text).toContain("Recebemos sua inscrição");
-    expect(email.text).toContain("depois do resultado do hackathon, por volta de 21/01");
+    expect(email.text).toContain("Isso ainda não garante sua vaga no Dia 1.");
+    expect(email.text).toContain("O Dia 1 tem vagas limitadas. Quem for aprovado no hackathon tem vaga garantida. As demais vagas são confirmadas por ordem de inscrição, depois do resultado do hackathon (por volta de 21/01). Você vai receber um e-mail dizendo se sua vaga está confirmada ou se ficou na lista de espera.");
+    expect(email.html).toContain("Isso ainda não garante sua vaga no Dia 1.");
+    expect(email.text).not.toMatch(/\b(100|150)\b/);
+    expect(email.attachments?.[0].content.replace(/\r\n /g, "")).toContain("não confirma sua vaga");
+
+    const english = buildDay1ConfirmationEmail({ name: "Ana Lima", locale: "en" });
+    expect(english.text).toContain("This does not guarantee your Day 1 spot yet.");
+    expect(english.text).toContain("Day 1 has limited spots. People approved for the hackathon have a guaranteed spot. The remaining spots are confirmed in order of registration, after the hackathon result (around January 21). You will receive an email telling you whether your spot is confirmed or whether you are on the waitlist.");
     expect(email.attachments?.[0].filename).toBe("hack-the-path-dia-1.ics");
   });
 });

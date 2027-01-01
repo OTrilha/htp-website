@@ -5,15 +5,19 @@ A inscrição do dia aberto (Dia 1, 20/02/2027) sai do Luma e passa a ser feita 
 ## Fluxo
 
 1. A pessoa abre /register e escolhe "Dia aberto" ou "Hackathon".
-2. Em /register/day1 ela preenche: nome completo, e-mail, telefone, cidade, estado (UF), nível de ensino, instituição, curso e LinkedIn (opcional). Instituição e curso são obrigatórios para estudantes e opcionais para quem já se formou.
-3. Ela aceita a política de privacidade (obrigatório). Pode marcar, se quiser, o compartilhamento com os patrocinadores para recrutamento (opcional, desmarcado).
+2. Em /register/day1 ela preenche: nome completo, e-mail, CPF, estado de nascimento (UF), telefone, cidade, estado (UF), nível de ensino, instituição, curso, período atual e previsão de conclusão (MM/AAAA). GitHub, LinkedIn e site ou portfólio são opcionais. Instituição e curso são obrigatórios para estudantes e opcionais para quem já se formou. Período atual e previsão de conclusão são obrigatórios para estudantes e não são guardados para quem já se formou. O CPF é guardado somente com dígitos e não deve aparecer em logs.
+3. Ela aceita a política de privacidade (obrigatório). Pode marcar, se quiser, dois consentimentos separados, ambos opcionais e desmarcados: o compartilhamento com os patrocinadores para recrutamento e o compartilhamento com a Fundação Estudar.
 4. O formulário envia para POST /api/register/day1. A inscrição entra como **pending**.
-5. Se o e-mail já estiver inscrito, a resposta é "Você já está inscrito.", sem erro.
-6. A tela mostra "Inscrição recebida." e diz que a confirmação da vaga chega depois do resultado do hackathon, por volta de 21/01.
+5. Se já recebemos uma inscrição com o mesmo e-mail, a resposta é "Já recebemos sua inscrição.", sem erro.
+6. A tela mostra "Recebemos sua inscrição!" e explica que isso ainda não garante a vaga: as vagas são limitadas, e a confirmação ou o aviso de lista de espera chega por e-mail depois do resultado do hackathon, por volta de 21/01.
 
 ## Consentimento para patrocinadores
 
-O formulário tem um único checkbox opcional, desmarcado, para compartilhar dados com os patrocinadores. O texto cita nominalmente as organizações definidas em content/day1.ts: CloudWalk, Tako e Valor Capital. A política de privacidade usa a mesma lista. Ao alterar a lista, atualize também day1ConsentVersion em content/privacy.ts (a versão atual é v2).
+O formulário tem um checkbox opcional, desmarcado, para compartilhar dados com os patrocinadores para recrutamento. O texto cita nominalmente as organizações definidas em content/day1.ts: CloudWalk, Tako e Valor Capital. A política de privacidade usa a mesma lista.
+
+Um segundo checkbox, separado, opcional e desmarcado, autoriza o compartilhamento com a Fundação Estudar, gravado em consent_estudar e consent_estudar_at. Ao exportar dados para a Fundação Estudar, envie somente as linhas com consent_estudar = true e somente estes campos: nome completo, e-mail, CPF, estado de nascimento, curso, instituição, período e previsão de conclusão. A finalidade e a retenção seguem as cláusulas 8.8 e 8.13 do contrato assinado.
+
+Ao alterar os destinatários ou os textos de consentimento, atualize também day1ConsentVersion em content/privacy.ts (a versão atual é v3).
 
 ## Encerramento
 
@@ -29,7 +33,7 @@ O e-mail é guardado em minúsculas e é único, então serve para cruzar com as
 
 ## Dados
 
-Tabela day1_registrations, em db/day1_registrations.sql, no mesmo Neon da waitlist (DATABASE_URL). Aplique o arquivo uma vez no banco antes de abrir as inscrições. Nada foi aplicado ainda.
+Tabela day1_registrations, em db/day1_registrations.sql, no mesmo Neon da waitlist (DATABASE_URL). Aplique o arquivo antes de abrir as inscrições. Ele também adiciona as colunas novas com ALTER TABLE ... ADD COLUMN IF NOT EXISTS, caso uma versão anterior da tabela já exista. Nada foi aplicado ainda.
 
 Status: pending, approved, waitlist, declined, cancelled.
 
@@ -95,7 +99,7 @@ O e-mail com o resultado do hackathon deve informar aos aprovados que a vaga del
 
 ## E-mail de confirmação
 
-O e-mail diz que a inscrição foi recebida e que a vaga só é confirmada depois do resultado do hackathon, por volta de 21/01. Vai com um convite .ics para 20/02/2027, das 08:00 às 19:00 (horário de Fortaleza), no Palazzo Cristal Recepções, Cabedelo/PB. Esses horários foram confirmados pela organização em 01/01/2027.
+O e-mail diz que a inscrição foi recebida e que isso ainda não garante a vaga: as vagas são limitadas, e a confirmação ou o aviso de lista de espera chega por e-mail depois do resultado do hackathon, por volta de 21/01. Vai com um convite .ics para 20/02/2027, das 08:00 às 19:00 (horário de Fortaleza), no Palazzo Cristal Recepções, Cabedelo/PB. Esses horários foram confirmados pela organização em 01/01/2027.
 
 O envio fica atrás da interface EmailProvider (lib/register/day1-email.ts). Ele só envia, pelo Resend, quando RESEND_API_KEY e RESEND_FROM_EMAIL estão definidos. Sem isso, a inscrição funciona e nenhum e-mail sai. Uma falha no envio não derruba a inscrição.
 
@@ -117,7 +121,7 @@ echo "NEXT_PUBLIC_REGISTER_MOCK=1" > .env.local
 npm run dev
 ~~~
 
-Abra http://localhost:3000/register e escolha "Dia aberto". Envie o mesmo e-mail duas vezes para ver "Você já está inscrito.". As inscrições do modo mock ficam em memória e somem quando o servidor reinicia.
+Abra http://localhost:3000/register e escolha "Dia aberto". Envie o mesmo e-mail duas vezes para ver "Já recebemos sua inscrição.". As inscrições do modo mock ficam em memória e somem quando o servidor reinicia.
 
 ~~~bash
 npm run lint

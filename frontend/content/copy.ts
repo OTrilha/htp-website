@@ -15,7 +15,7 @@ const pt = {
       "Hackathon gratuito para estudantes, 20 e 21 de fevereiro de 2027, na Grande João Pessoa. Um dia de palestras e empresas, um dia de código. Inscreva-se.",
     ogAlt: "Hack The Path — O maior hackathon da história do Nordeste",
     eventDescription:
-      "Dois dias de evento presencial e gratuito para estudantes. No dia 20, palestras, talks e stands de empresas, aberto a todos. No dia 21, o hackathon, com participantes selecionados, mentoria, pitches e premiação.",
+      "Dois dias de evento presencial e gratuito para estudantes. No dia 20, palestras, talks e stands de empresas, com vagas limitadas. No dia 21, o hackathon, com participantes selecionados, mentoria, pitches e premiação.",
     locationName: "Grande João Pessoa",
     privacyTitle: "Política de privacidade",
     privacyDescription: "Como o {name} trata dados pessoais da waitlist e inscrições.",
@@ -71,7 +71,7 @@ const pt = {
       {
         number: "01",
         date: "20 fev",
-        access: "Aberto a todos",
+        access: "Vagas limitadas",
         title: "Painéis, talks e stands de empresas.",
         description:
           "Qualquer estudante, de qualquer curso ou cidade. Você ouve, conversa e encontra quem já está onde você quer chegar.",
@@ -141,7 +141,7 @@ const pt = {
       {
         question: "Como me inscrevo?",
         answer:
-          "Pela página de inscrição. Para o dia 1, é só se inscrever. Para o hackathon, você se inscreve nos dois dias e passa por um processo seletivo.",
+          "Pela página de inscrição. O Dia 1 tem vagas limitadas, e enviar a inscrição ainda não garante uma vaga: você recebe a confirmação ou o aviso de lista de espera por e-mail depois do resultado do hackathon (por volta de 21/01). Quem for aprovado no hackathon tem vaga garantida nos dois dias.",
       },
       {
         question: "Quanto custa?",
@@ -150,7 +150,7 @@ const pt = {
       {
         question: "Como funcionam os dois dias?",
         answer:
-          "O primeiro dia é aberto a todos, com palestras, talks e stands de empresas. O segundo é o hackathon, com pitches, judges e premiação.",
+          "O primeiro dia tem palestras, talks e stands de empresas. Qualquer pessoa pode enviar uma inscrição, mas as vagas são limitadas e só são confirmadas por e-mail depois do resultado do hackathon. O segundo é o hackathon, com pitches, judges e premiação.",
       },
       {
         question: "Vou ter apoio durante a competição?",
@@ -161,13 +161,13 @@ const pt = {
   cta: {
     eyebrow: "Inscrições abertas",
     heading: "Aceite o desafio.",
-    body: "O dia 1 é aberto a todos. O hackathon tem 100 vagas e processo seletivo.",
+    body: "Todos podem enviar uma inscrição para o dia 1, que tem vagas limitadas. O hackathon tem 100 vagas e processo seletivo.",
     button: "Inscreva-se",
   },
   apply: {
     metaTitle: "Inscrição",
     metaDescription:
-      "Inscreva-se no Hack The Path: dia 1 aberto a todos, ou dia 1 & hackathon, com processo seletivo.",
+      "Envie sua inscrição para o Hack The Path: dia 1 com vagas limitadas, ou dia 1 & hackathon, com processo seletivo.",
     back: "← Voltar",
     eyebrow: "Inscrições abertas",
     headingLine1: "Escolha",
@@ -178,8 +178,8 @@ const pt = {
         label: "Dia 1",
         date: "20 fev",
         title: "Dia aberto",
-        body: "Painéis, talks e stands de empresas. Aberto a todos.",
-        tag: "Inscrever no Dia 1",
+        body: "Painéis, talks e stands de empresas. Vagas limitadas: enviar a inscrição ainda não garante sua vaga.",
+        tag: "Solicitar vaga no Dia 1",
       },
       hackathon: {
         label: "Dia 1 & Dia 2",
@@ -192,14 +192,14 @@ const pt = {
       day1: {
         metaTitle: "Inscrição no Dia 1",
         metaDescription:
-          "Inscreva-se no dia aberto do Hack The Path, 20 de fevereiro de 2027.",
+          "Envie sua inscrição para o dia aberto do Hack The Path, 20 de fevereiro de 2027. As vagas são limitadas e a confirmação é enviada por e-mail depois do resultado do hackathon.",
         eyebrow: "Dia 1 · 20 fev",
         headingLine1: "Dia",
         headingLine2: "aberto.",
         warning:
           "Esta inscrição é só para o Dia 1 do evento. Ela não inscreve você no hackathon (Dia 2), que tem inscrição própria e processo seletivo.",
         intro:
-          "Painéis, talks e stands de empresas, aberto a todos. Preencha seus dados para entrar na lista do dia aberto.",
+          "Qualquer pessoa pode enviar uma inscrição para o Dia 1, mas isso ainda não garante sua vaga. O Dia 1 tem vagas limitadas. Quem for aprovado no hackathon tem vaga garantida. As demais vagas são confirmadas por ordem de inscrição, depois do resultado do hackathon (por volta de 21/01). Você vai receber um e-mail dizendo se sua vaga está confirmada ou se ficou na lista de espera.",
         optional: "(opcional)",
         fields: {
           name: "Nome completo",
@@ -214,24 +214,35 @@ const pt = {
           courseOptional: "Curso (opcional)",
           linkedin: "LinkedIn (opcional)",
           linkedinPlaceholder: "linkedin.com/in/seu-perfil",
+          cpf: "CPF",
+          birthState: "Estado de nascimento",
+          currentPeriod: "Período atual",
+          currentPeriodPlaceholder: "Ex.: 5º período",
+          expectedGraduation: "Previsão de conclusão",
+          expectedGraduationPlaceholder: "MM/AAAA",
+          github: "GitHub (opcional)",
+          githubPlaceholder: "usuário ou github.com/usuario",
+          website: "Site ou portfólio (opcional)",
+          websitePlaceholder: "seusite.com.br",
         },
         sponsorsConsent:
           "Aceito que meus dados sejam compartilhados com {sponsors} para recrutamento e contato sobre oportunidades. É opcional e não afeta minha inscrição.",
-        submit: "Inscrever no Dia 1",
+        estudarConsent: "Aceito compartilhar meu nome, e-mail, CPF, estado de nascimento, curso, faculdade, período e previsão de conclusão com a Fundação Estudar, para que ela me conheça e me cadastre no processo seletivo do programa Líderes Estudar e envie comunicações relativas a esse processo seletivo. A Fundação Estudar manterá esses dados somente pelo tempo necessário a essa finalidade, até o encerramento do ciclo seletivo do Líderes Estudar relacionado ao fast track do evento ou por 24 meses, o que ocorrer primeiro, salvo se eu estabelecer uma relação própria com a Fundação Estudar. É opcional e não afeta minha inscrição.",
+        submit: "Enviar inscrição",
         submitting: "Enviando...",
         success: {
-          title: "Inscrição recebida.",
-          body: "Recebemos sua inscrição para o Dia 1. A confirmação da sua vaga será enviada por e-mail depois do resultado do hackathon, por volta de 21/01. Fique de olho na caixa de entrada.",
+          title: "Recebemos sua inscrição!",
+          body: "Isso ainda não garante sua vaga no Dia 1. O Dia 1 tem vagas limitadas. Quem for aprovado no hackathon tem vaga garantida. As demais vagas são confirmadas por ordem de inscrição, depois do resultado do hackathon (por volta de 21/01). Você vai receber um e-mail dizendo se sua vaga está confirmada ou se ficou na lista de espera.",
           back: "Voltar ao início",
         },
         duplicate: {
-          title: "Você já está inscrito.",
-          body: "Este e-mail já tem uma inscrição no Dia 1. Não precisa se inscrever de novo.",
+          title: "Já recebemos sua inscrição.",
+          body: "Já recebemos uma inscrição com esse e-mail, então não precisa enviar outra. Sua vaga ainda não está confirmada. O Dia 1 tem vagas limitadas. Quem for aprovado no hackathon tem vaga garantida. As demais vagas são confirmadas por ordem de inscrição, depois do resultado do hackathon (por volta de 21/01). Você vai receber um e-mail dizendo se sua vaga está confirmada ou se ficou na lista de espera.",
           back: "Voltar ao início",
         },
         closed: {
           title: "Inscrições encerradas.",
-          body: "O prazo para se inscrever no Dia 1 terminou. Obrigado pelo seu interesse no Hack The Path.",
+          body: "As inscrições para o Dia 1 estão encerradas. Quem enviou uma inscrição vai receber um e-mail depois do resultado do hackathon (por volta de 21/01), dizendo se a vaga está confirmada ou se ficou na lista de espera.",
           back: "Voltar ao início",
         },
         hackathonLink: "Quer participar do hackathon? Faça a inscrição da sua equipe.",
@@ -260,7 +271,7 @@ const pt = {
           body: "Avaliamos cada participante individualmente e a equipe como um todo.",
         },
       ],
-      note: "São 100 vagas no hackathon, então nem toda equipe entra. A inscrição no hackathon não inscreve você no dia aberto (Dia 1): se quiser garantir presença lá, inscreva-se também no Dia 1.",
+      note: "São 100 vagas no hackathon, então nem toda equipe entra. A inscrição no hackathon não envia automaticamente uma inscrição para o Dia 1. Quem for aprovado no hackathon tem vaga garantida no Dia 1. Para concorrer a uma das demais vagas do Dia 1, envie também a inscrição do Dia 1.",
       formTitle: "Você é o líder?",
       formBody: "Comece por aqui. Você cria a equipe e cada integrante se inscreve pelo link que você vai receber.",
       leaderNameLabel: "Seu nome",
@@ -389,6 +400,9 @@ const pt = {
       forbidden: "Este link de painel não é válido.",
       full_name: "Informe nome e sobrenome.",
       invalid_linkedin: "Use um link do LinkedIn.",
+      invalid_cpf: "Informe um CPF válido.",
+      invalid_month: "Informe um mês e ano válidos (MM/AAAA).",
+      invalid_github: "Informe seu usuário ou um link do GitHub.",
     },
   },
   footer: {
@@ -411,15 +425,15 @@ const pt = {
       },
       purpose: {
         title: "Finalidade do tratamento",
-        body: "Utilizamos o endereço de e-mail para enviar avisos sobre a abertura das inscrições do hackathon e, futuramente, para processar inscrições de equipes participantes.",
+        body: "Utilizamos o endereço de e-mail para enviar avisos sobre a abertura das inscrições do hackathon e, futuramente, para processar inscrições de equipes participantes. No Dia 1, usamos os dados da inscrição, que é um pedido de vaga, para organizar a ordem das inscrições e informar por e-mail se a vaga foi confirmada ou se a pessoa ficou na lista de espera. Somente se você marcar a opção separada e opcional da Fundação Estudar, compartilharemos com ela exclusivamente seu nome, e-mail, CPF, estado de nascimento, curso, faculdade, período e previsão de conclusão, para conhecer participantes, cadastrá-los no processo seletivo do programa Líderes Estudar e enviar comunicações relativas a esse processo seletivo. Recusar não afeta a inscrição.",
       },
       legalBasis: {
         title: "Base legal",
-        body: "O tratamento é realizado com base no consentimento do titular (LGPD, art. 7º, inciso I). Registramos a data e a versão do texto aceito no momento da inscrição.",
+        body: "O tratamento é realizado com base no consentimento do titular (LGPD, art. 7º, inciso I). Registramos a data e a versão do texto aceito no momento da inscrição, bem como a data de cada consentimento opcional.",
       },
       data: {
         title: "Dados coletados",
-        body: "Na waitlist, coletamos: endereço de e-mail, origem do formulário (seção principal ou chamada final da página), data do consentimento, versão do texto aceito e informações técnicas do navegador (user-agent). Na inscrição do hackathon, coletamos: nome, data de nascimento, e-mail, telefone, instituição, curso, nível de ensino, cargo e empresa (opcional), links (opcionais), tamanho da camisa, as respostas às perguntas de seleção e, do líder, o link do vídeo da equipe. Usamos esses dados para a seleção e a organização do evento. Na inscrição do dia aberto (Dia 1), coletamos: nome completo, e-mail, telefone, cidade, estado, nível de ensino, instituição, curso, LinkedIn (opcional), a data e a versão do aceite da política de privacidade, se você aceitou o compartilhamento com os patrocinadores e informações técnicas do navegador (user-agent). Os dados compartilhados com {sponsors}, só de quem aceitou, são usados para recrutamento. Não armazenamos endereço IP.",
+        body: "Na waitlist, coletamos: endereço de e-mail, origem do formulário (seção principal ou chamada final da página), data do consentimento, versão do texto aceito e informações técnicas do navegador (user-agent). Na inscrição do hackathon, coletamos: nome, data de nascimento, e-mail, telefone, instituição, curso, nível de ensino, cargo e empresa (opcional), links (opcionais), tamanho da camisa, as respostas às perguntas de seleção e, do líder, o link do vídeo da equipe. Usamos esses dados para a seleção e a organização do evento. Na inscrição do dia aberto (Dia 1), coletamos: nome completo, e-mail, CPF, estado de nascimento, telefone, cidade, estado, nível de ensino, instituição, curso, período atual, previsão de conclusão, LinkedIn (opcional), GitHub (opcional), site ou portfólio (opcional), a data e a versão do aceite da política de privacidade, se você aceitou o compartilhamento com os patrocinadores e com a Fundação Estudar, com a data de cada aceite, e informações técnicas do navegador (user-agent). Os dados compartilhados com {sponsors}, só de quem aceitou, são usados para recrutamento. Não armazenamos endereço IP.",
       },
       metrics: {
         title: "Métricas de uso",
@@ -427,7 +441,7 @@ const pt = {
       },
       retention: {
         title: "Prazo de retenção",
-        body: "Os dados serão mantidos por até {months} meses após a realização do evento e, em seguida, excluídos, salvo obrigação legal em contrário.",
+        body: "Os dados serão mantidos por até {months} meses após a realização do evento e, em seguida, excluídos, salvo obrigação legal em contrário. A Fundação Estudar manterá os dados compartilhados com ela somente pelo tempo necessário à finalidade informada, até o encerramento do ciclo seletivo do Líderes Estudar relacionado ao fast track do evento ou por 24 meses, o que ocorrer primeiro, salvo se o titular estabelecer uma relação própria com a Fundação Estudar, quando valerá a política de privacidade dela. Você pode revogar esse consentimento a qualquer momento pelo e-mail hackthepath@otrilha.com; repassaremos o pedido em até 5 dias, e a Fundação Estudar eliminará os dados em até 10 dias do recebimento.",
       },
       rights: {
         title: "Direitos do titular",
@@ -462,7 +476,7 @@ const en: Copy = {
       "A free hackathon for students, February 20–21, 2027, in Greater João Pessoa, Brazil. One day of talks and companies, one day of code. Register now.",
     ogAlt: "Hack The Path — The biggest hackathon in the history of Northeast Brazil",
     eventDescription:
-      "Two days of free, in-person events for students. On the 20th, talks and company booths, open to everyone. On the 21st, the hackathon, with selected participants, mentoring, pitches and prizes.",
+      "Two days of free, in-person events for students. On the 20th, talks and company booths, with limited spots. On the 21st, the hackathon, with selected participants, mentoring, pitches and prizes.",
     locationName: "Greater João Pessoa",
     privacyTitle: "Privacy policy",
     privacyDescription: "How {name} handles personal data from the waitlist and registrations.",
@@ -518,7 +532,7 @@ const en: Copy = {
       {
         number: "01",
         date: "Feb 20",
-        access: "Open to everyone",
+        access: "Limited spots",
         title: "Panels, talks and company booths.",
         description:
           "Any student, from any major or city. You listen, talk, and meet people who are already where you want to get.",
@@ -588,7 +602,7 @@ const en: Copy = {
       {
         question: "How do I register?",
         answer:
-          "On the registration page. For day 1, you just register. For the hackathon, you register for both days and go through a selection process.",
+          "On the registration page. Day 1 has limited spots, and submitting a registration does not guarantee one yet: you will receive a confirmation or a waitlist notice by email after the hackathon result (around January 21). People approved for the hackathon have a guaranteed spot on both days.",
       },
       {
         question: "How much does it cost?",
@@ -597,7 +611,7 @@ const en: Copy = {
       {
         question: "How do the two days work?",
         answer:
-          "The first day is open to everyone, with talks and company booths. The second is the hackathon, with pitches, judges and prizes.",
+          "The first day has talks and company booths. Anyone can submit a registration, but spots are limited and are only confirmed by email after the hackathon result. The second is the hackathon, with pitches, judges and prizes.",
       },
       {
         question: "Will I get support during the competition?",
@@ -608,13 +622,13 @@ const en: Copy = {
   cta: {
     eyebrow: "Registration open",
     heading: "Accept the challenge.",
-    body: "Day 1 is open to everyone. The hackathon has 100 spots and a selection process.",
+    body: "Anyone can submit a registration for day 1, which has limited spots. The hackathon has 100 spots and a selection process.",
     button: "Register",
   },
   apply: {
     metaTitle: "Register",
     metaDescription:
-      "Register for Hack The Path: day 1 open to everyone, or day 1 & the hackathon, with a selection process.",
+      "Submit your Hack The Path registration: day 1 with limited spots, or day 1 & the hackathon, with a selection process.",
     back: "← Back",
     eyebrow: "Registration open",
     headingLine1: "Choose",
@@ -625,8 +639,8 @@ const en: Copy = {
         label: "Day 1",
         date: "Feb 20",
         title: "Open day",
-        body: "Panels, talks and company booths. Open to everyone.",
-        tag: "Register for Day 1",
+        body: "Panels, talks and company booths. Limited spots: submitting a registration does not guarantee your spot.",
+        tag: "Request a Day 1 spot",
       },
       hackathon: {
         label: "Day 1 & Day 2",
@@ -639,14 +653,14 @@ const en: Copy = {
       day1: {
         metaTitle: "Day 1 registration",
         metaDescription:
-          "Register for the Hack The Path open day, February 20, 2027.",
+          "Submit your registration for the Hack The Path open day, February 20, 2027. Spots are limited and confirmation is sent by email after the hackathon result.",
         eyebrow: "Day 1 · Feb 20",
         headingLine1: "Open",
         headingLine2: "day.",
         warning:
           "This registration is only for Day 1 of the event. It does not register you for the hackathon (Day 2), which has its own application and selection process.",
         intro:
-          "Panels, talks and company booths, open to everyone. Fill in your details to join the open day list.",
+          "Anyone can submit a Day 1 registration, but this does not guarantee your spot yet. Day 1 has limited spots. People approved for the hackathon have a guaranteed spot. The remaining spots are confirmed in order of registration, after the hackathon result (around January 21). You will receive an email telling you whether your spot is confirmed or whether you are on the waitlist.",
         optional: "(optional)",
         fields: {
           name: "Full name",
@@ -661,24 +675,35 @@ const en: Copy = {
           courseOptional: "Major (optional)",
           linkedin: "LinkedIn (optional)",
           linkedinPlaceholder: "linkedin.com/in/your-profile",
+          cpf: "CPF",
+          birthState: "State of birth",
+          currentPeriod: "Current term",
+          currentPeriodPlaceholder: "E.g., 5th semester",
+          expectedGraduation: "Expected graduation",
+          expectedGraduationPlaceholder: "MM/YYYY",
+          github: "GitHub (optional)",
+          githubPlaceholder: "username or github.com/username",
+          website: "Website or portfolio (optional)",
+          websitePlaceholder: "yoursite.com",
         },
         sponsorsConsent:
           "I agree to share my data with {sponsors} for recruiting and contact about opportunities. This is optional and does not affect my registration.",
-        submit: "Register for Day 1",
+        estudarConsent: "I agree to share my name, email, CPF, state of birth, major, university, current term and expected graduation date with Fundação Estudar, so that it can get to know me, register me for the Líderes Estudar program selection process and send communications about that selection process. Fundação Estudar will keep this data only for as long as necessary for this purpose, until the end of the Líderes Estudar selection cycle related to the event's fast track or for 24 months, whichever comes first, unless I establish my own relationship with Fundação Estudar. This is optional and does not affect my registration.",
+        submit: "Submit registration",
         submitting: "Sending...",
         success: {
-          title: "Registration received.",
-          body: "We received your Day 1 registration. We will confirm your spot by email after the hackathon result, around January 21. Keep an eye on your inbox.",
+          title: "We received your registration!",
+          body: "This does not guarantee your Day 1 spot yet. Day 1 has limited spots. People approved for the hackathon have a guaranteed spot. The remaining spots are confirmed in order of registration, after the hackathon result (around January 21). You will receive an email telling you whether your spot is confirmed or whether you are on the waitlist.",
           back: "Back to home",
         },
         duplicate: {
-          title: "You are already registered.",
-          body: "This email already has a Day 1 registration. There is no need to register again.",
+          title: "We already received your registration.",
+          body: "We already received a registration with this email, so there is no need to send another. Your spot is not confirmed yet. Day 1 has limited spots. People approved for the hackathon have a guaranteed spot. The remaining spots are confirmed in order of registration, after the hackathon result (around January 21). You will receive an email telling you whether your spot is confirmed or whether you are on the waitlist.",
           back: "Back to home",
         },
         closed: {
           title: "Registration closed.",
-          body: "The deadline to register for Day 1 has passed. Thank you for your interest in Hack The Path.",
+          body: "Registration for Day 1 is closed. Anyone who submitted a registration will receive an email after the hackathon result (around January 21), saying whether their spot is confirmed or whether they are on the waitlist.",
           back: "Back to home",
         },
         hackathonLink: "Want to join the hackathon? Apply with your team.",
@@ -707,7 +732,7 @@ const en: Copy = {
           body: "We assess each participant individually and the team as a whole.",
         },
       ],
-      note: "The hackathon has 100 spots, so not every team gets in. Registering for the hackathon does not register you for the open day (Day 1): if you want to be there, register for Day 1 as well.",
+      note: "The hackathon has 100 spots, so not every team gets in. Applying for the hackathon does not automatically submit a Day 1 registration. People approved for the hackathon have a guaranteed Day 1 spot. To compete for one of the remaining Day 1 spots, also submit the Day 1 registration form.",
       formTitle: "Are you the leader?",
       formBody: "Start here. You create the team and each member applies through the link you'll get.",
       leaderNameLabel: "Your name",
@@ -836,6 +861,9 @@ const en: Copy = {
       forbidden: "This panel link isn't valid.",
       full_name: "Enter your first and last name.",
       invalid_linkedin: "Use a LinkedIn link.",
+      invalid_cpf: "Enter a valid CPF.",
+      invalid_month: "Enter a valid month and year (MM/YYYY).",
+      invalid_github: "Enter your GitHub username or a GitHub link.",
     },
   },
   footer: {
@@ -858,15 +886,15 @@ const en: Copy = {
       },
       purpose: {
         title: "Purpose of processing",
-        body: "We use your email address to send updates about the opening of hackathon registration and, later, to process registrations from participating teams.",
+        body: "We use your email address to send updates about the opening of hackathon registration and, later, to process registrations from participating teams. For Day 1, we use the registration data, which is a request for a spot, to keep track of the registration order and to tell you by email whether your spot is confirmed or whether you are on the waitlist. Only if you select the separate, optional Fundação Estudar checkbox will we share exclusively your name, email, CPF, state of birth, major, university, current term and expected graduation date with it, to get to know participants, register them for the Líderes Estudar program selection process and send communications about that selection process. Declining does not affect your registration.",
       },
       legalBasis: {
         title: "Legal basis",
-        body: "Processing is based on the data subject's consent (LGPD, art. 7, item I). We record the date and the version of the text accepted at sign-up.",
+        body: "Processing is based on the data subject's consent (LGPD, art. 7, item I). We record the date and the version of the text accepted at sign-up, as well as the date of each optional consent.",
       },
       data: {
         title: "Data we collect",
-        body: "For the waitlist, we collect: email address, the form's origin (main section or the page's closing call to action), consent date, the version of the text accepted, and technical browser information (user-agent). For hackathon applications, we collect: name, date of birth, email, phone, institution, major, education level, role and company (optional), links (optional), T-shirt size, the answers to the selection questions and, from the leader, the team video link. We use this data for selection and to run the event. For open day (Day 1) registration, we collect: full name, email, phone, city, state, education level, school or university, major, LinkedIn (optional), the date and version of the privacy policy acceptance, whether you agreed to share data with sponsors, and technical browser information (user-agent). Data shared with {sponsors}, only from those who agreed, is used for recruiting. We do not store IP addresses.",
+        body: "For the waitlist, we collect: email address, the form's origin (main section or the page's closing call to action), consent date, the version of the text accepted, and technical browser information (user-agent). For hackathon applications, we collect: name, date of birth, email, phone, institution, major, education level, role and company (optional), links (optional), T-shirt size, the answers to the selection questions and, from the leader, the team video link. We use this data for selection and to run the event. For open day (Day 1) registration, we collect: full name, email, CPF, state of birth, phone, city, state, education level, school or university, major, current term, expected graduation date, LinkedIn (optional), GitHub (optional), website or portfolio (optional), the date and version of the privacy policy acceptance, whether you agreed to share data with sponsors and with Fundação Estudar, with the date of each acceptance, and technical browser information (user-agent). Data shared with {sponsors}, only from those who agreed, is used for recruiting. We do not store IP addresses.",
       },
       metrics: {
         title: "Usage metrics",
@@ -874,7 +902,7 @@ const en: Copy = {
       },
       retention: {
         title: "Retention period",
-        body: "Data is kept for up to {months} months after the event takes place and then deleted, unless the law requires otherwise.",
+        body: "Data is kept for up to {months} months after the event takes place and then deleted, unless the law requires otherwise. Fundação Estudar will keep the data shared with it only for as long as necessary for the stated purpose, until the end of the Líderes Estudar selection cycle related to the event's fast track or for 24 months, whichever comes first, unless the person establishes their own relationship with Fundação Estudar, in which case its privacy policy will apply. You can withdraw this consent at any time by emailing hackthepath@otrilha.com; we will forward the request within 5 days, and Fundação Estudar will delete the data within 10 days of receiving it.",
       },
       rights: {
         title: "Your rights",

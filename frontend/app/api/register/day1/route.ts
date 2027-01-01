@@ -5,7 +5,7 @@ import { registerDay1 } from "@/lib/register/day1-service";
 /**
  * POST /api/register/day1 — open day registration (replaces Luma).
  * 201 { ok: true }               registered, status pending
- * 200 { ok: true, duplicate }    email already registered ("você já está inscrito")
+ * 200 { ok: true, duplicate }    email already registered ("já recebemos sua inscrição")
  * 400 { error, issues }          validation failed, issues are codes per field
  * 410 { error: "closed", message } registration closed
  * 500 { error }                  storage failed
@@ -16,8 +16,8 @@ function closedResponse(locale: unknown) {
     {
       error: "closed",
       message: en
-        ? "Registration for Day 1 is closed. Thank you for your interest in Hack The Path."
-        : "As inscrições para o Dia 1 estão encerradas. Obrigado pelo seu interesse no Hack The Path.",
+        ? "Registration for Day 1 is closed. Anyone who submitted a registration will receive an email after the hackathon result (around January 21), saying whether their spot is confirmed or whether they are on the waitlist."
+        : "As inscrições para o Dia 1 estão encerradas. Quem enviou uma inscrição vai receber um e-mail depois do resultado do hackathon (por volta de 21/01), dizendo se a vaga está confirmada ou se ficou na lista de espera.",
     },
     { status: 410 },
   );
@@ -65,7 +65,13 @@ export async function POST(request: Request) {
     if (!result.ok) return closedResponse(parsed.data.locale);
     return Response.json(result, { status: result.duplicate ? 200 : 201 });
   } catch (error) {
-    console.error("[day1] Registration failed:", error);
+    // Database errors can include the submitted row (including CPF); log only a safe code.
+    const code =
+      typeof error === "object" && error !== null && "code" in error &&
+      typeof error.code === "string" && /^[A-Z0-9_]{1,20}$/i.test(error.code)
+        ? error.code
+        : "unknown";
+    console.error("[day1] Registration failed:", code);
     return Response.json({ error: "server" }, { status: 500 });
   }
 }

@@ -28,11 +28,6 @@ export default async function Day1Page() {
     <RegisterShell back="/register">
       <RegisterHeading eyebrow={c.eyebrow} light={c.headingLine1} strong={c.headingLine2} />
 
-      <section className="flex flex-col gap-4">
-        <p className="m-0 border-l-2 border-htp-blue pl-4 text-[15px] leading-relaxed text-[#ccc]">{c.warning}</p>
-        {closed ? null : <p className="m-0 text-lg leading-relaxed text-[#aaa]">{c.intro}</p>}
-      </section>
-
       <Day1Form closesAt={closing.toISOString()} initiallyClosed={closed} />
 
       <p className="m-0 text-[15px] text-[#8a8a8a]">

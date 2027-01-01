@@ -7,6 +7,7 @@ import { track as capture, waitlistFailureReason } from "@/lib/analytics/events"
 import { formatDay1Recipients } from "@/content/day1";
 import { fill } from "@/lib/fill";
 import { useCopy } from "@/lib/i18n/context";
+import { maskCpf, maskMonthYear } from "@/lib/register/day1-cpf";
 import { Day1ApiError, submitDay1 } from "@/lib/register/day1-client";
 import {
   DAY1_ISSUE_CODES,
@@ -75,15 +76,22 @@ export function Day1Form({
     const body = {
       name: value("name"),
       email: value("email"),
+      cpf: value("cpf"),
+      birthState: value("birthState") || undefined,
       phone: value("phone"),
       city: value("city"),
       state: value("state") || undefined,
       level: value("level") || undefined,
       institution: value("institution"),
       course: value("course"),
+      currentPeriod: value("currentPeriod"),
+      expectedGraduation: value("expectedGraduation"),
       linkedin: value("linkedin"),
+      github: value("github"),
+      website: value("website"),
       consent: data.get("consent") === "on" || undefined,
       consentSponsors: data.get("consentSponsors") === "on",
+      consentEstudar: data.get("consentEstudar") === "on",
       locale,
       source: "register",
       [HONEYPOT_FIELD]: value(HONEYPOT_FIELD),
@@ -123,138 +131,245 @@ export function Day1Form({
     }
   };
 
+  // The intro already appears in the result message, so show it only before submitting.
+  const header = (showIntro: boolean) => (
+    <section className="flex flex-col gap-4">
+      <p className="m-0 border-l-2 border-htp-blue pl-4 text-[15px] leading-relaxed text-[#ccc]">{c.warning}</p>
+      {showIntro ? <p className="m-0 text-lg leading-relaxed text-[#aaa]">{c.intro}</p> : null}
+    </section>
+  );
+
   if (done) {
     const message = c[done === "created" ? "success" : done];
     return (
-      <div
-        role="status"
-        className="flex flex-col items-start gap-5 rounded-[28px] border-[1.5px] border-htp-blue p-8 sm:p-10"
-      >
-        <p className="m-0 text-[clamp(32px,4vw,44px)] font-extrabold leading-[1.05] tracking-[-0.02em]">
-          {message.title}
-        </p>
-        <p className="m-0 max-w-[560px] text-lg leading-relaxed text-[#aaa]">{message.body}</p>
-        <Link href="/" className={primaryButton}>
-          {message.back}
-        </Link>
-      </div>
+      <>
+        {header(false)}
+        <div
+          role="status"
+          className="flex flex-col items-start gap-5 rounded-[28px] border-[1.5px] border-htp-blue p-8 sm:p-10"
+        >
+          <p className="m-0 text-[clamp(32px,4vw,44px)] font-extrabold leading-[1.05] tracking-[-0.02em]">
+            {message.title}
+          </p>
+          <p className="m-0 max-w-[560px] text-lg leading-relaxed text-[#aaa]">{message.body}</p>
+          <Link href="/" className={primaryButton}>
+            {message.back}
+          </Link>
+        </div>
+      </>
     );
   }
 
   return (
-    <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <Honeypot name={HONEYPOT_FIELD} />
+    <>
+      {header(true)}
+      <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <Honeypot name={HONEYPOT_FIELD} />
 
-      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-        <Field name="name" label={c.fields.name} error={errors.name as never} autoComplete="name" maxLength={120} required />
-        <Field name="email" label={c.fields.email} error={errors.email as never} type="email" autoComplete="email" maxLength={254} required />
-        <Field name="phone" label={c.fields.phone} error={errors.phone as never} type="tel" autoComplete="tel" maxLength={30} required />
-        <Field name="city" label={c.fields.city} error={errors.city as never} autoComplete="address-level2" maxLength={120} required />
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="f-state" className="text-sm font-semibold text-white">
-            {c.fields.state}
-          </label>
-          <select
-            id="f-state"
-            name="state"
-            defaultValue=""
+        <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          <Field name="name" label={c.fields.name} error={errors.name as never} autoComplete="name" maxLength={120} required />
+          <Field name="email" label={c.fields.email} error={errors.email as never} type="email" autoComplete="email" maxLength={254} required />
+          <Field
+            name="cpf"
+            label={c.fields.cpf}
+            error={errors.cpf as never}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="000.000.000-00"
+            maxLength={14}
+            className={inputClass + " ph-no-capture"}
+            onChange={(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+              event.currentTarget.value = maskCpf(event.currentTarget.value);
+            }}
             required
-            autoComplete="address-level1"
-            aria-invalid={Boolean(errors.state)}
-            aria-describedby="f-state-msg"
-            className={inputClass}
-          >
-            <option value="" disabled>
-              {c.fields.statePlaceholder}
-            </option>
-            {UFS.map((uf) => (
-              <option key={uf} value={uf}>
-                {uf}
+          />
+          <Field name="phone" label={c.fields.phone} error={errors.phone as never} type="tel" autoComplete="tel" maxLength={30} required />
+          <Field name="city" label={c.fields.city} error={errors.city as never} autoComplete="address-level2" maxLength={120} required />
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="f-state" className="text-sm font-semibold text-white">
+              {c.fields.state}
+            </label>
+            <select
+              id="f-state"
+              name="state"
+              defaultValue=""
+              required
+              autoComplete="address-level1"
+              aria-invalid={Boolean(errors.state)}
+              aria-describedby="f-state-msg"
+              className={inputClass}
+            >
+              <option value="" disabled>
+                {c.fields.statePlaceholder}
               </option>
-            ))}
-          </select>
-          <p id="f-state-msg" className="m-0 text-sm text-[#ff6b7a]">
-            {errorText(errors.state)}
-          </p>
+              {UFS.map((uf) => (
+                <option key={uf} value={uf}>
+                  {uf}
+                </option>
+              ))}
+            </select>
+            <p id="f-state-msg" className="m-0 text-sm text-[#ff6b7a]">
+              {errorText(errors.state)}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="f-birthState" className="text-sm font-semibold text-white">
+              {c.fields.birthState}
+            </label>
+            <select
+              id="f-birthState"
+              name="birthState"
+              defaultValue=""
+              required
+              autoComplete="off"
+              aria-invalid={Boolean(errors.birthState)}
+              aria-describedby="f-birthState-msg"
+              className={inputClass}
+            >
+              <option value="" disabled>
+                {c.fields.statePlaceholder}
+              </option>
+              {UFS.map((uf) => (
+                <option key={uf} value={uf}>
+                  {uf}
+                </option>
+              ))}
+            </select>
+            <p id="f-birthState-msg" className="m-0 text-sm text-[#ff6b7a]">
+              {errorText(errors.birthState)}
+            </p>
+          </div>
         </div>
-      </div>
 
-      <Choice
-        name="level"
-        label={c.fields.level}
-        options={LEVELS.map((value) => ({ value, label: t.apply.application.levels[value] }))}
-        onChange={setLevel}
-        error={errors.level as never}
-      />
-
-      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-        <Field
-          name="institution"
-          label={courseOptional ? `${c.fields.institution} ${c.optional}` : c.fields.institution}
-          error={errors.institution as never}
-          autoComplete="organization"
-          maxLength={120}
+        <Choice
+          name="level"
+          label={c.fields.level}
+          options={LEVELS.map((value) => ({ value, label: t.apply.application.levels[value] }))}
+          onChange={setLevel}
+          error={errors.level as never}
         />
-        <Field
-          name="course"
-          label={courseOptional ? c.fields.courseOptional : c.fields.course}
-          error={errors.course as never}
-          maxLength={120}
-        />
-      </div>
 
-      <Field
-        name="linkedin"
-        label={c.fields.linkedin}
-        error={errors.linkedin as never}
-        placeholder={c.fields.linkedinPlaceholder}
-        inputMode="url"
-        maxLength={300}
-      />
+        <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          <Field
+            name="institution"
+            label={courseOptional ? `${c.fields.institution} ${c.optional}` : c.fields.institution}
+            error={errors.institution as never}
+            autoComplete="organization"
+            maxLength={120}
+          />
+          <Field
+            name="course"
+            label={courseOptional ? c.fields.courseOptional : c.fields.course}
+            error={errors.course as never}
+            maxLength={120}
+          />
+          {courseOptional ? null : (
+            <>
+              <Field
+                name="currentPeriod"
+                label={c.fields.currentPeriod}
+                error={errors.currentPeriod as never}
+                placeholder={c.fields.currentPeriodPlaceholder}
+                maxLength={60}
+              />
+              <Field
+                name="expectedGraduation"
+                label={c.fields.expectedGraduation}
+                error={errors.expectedGraduation as never}
+                placeholder={c.fields.expectedGraduationPlaceholder}
+                inputMode="numeric"
+                maxLength={7}
+                onChange={(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+                  event.currentTarget.value = maskMonthYear(event.currentTarget.value);
+                }}
+              />
+            </>
+          )}
+        </div>
 
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
+        <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          <Field
+            name="linkedin"
+            label={c.fields.linkedin}
+            error={errors.linkedin as never}
+            placeholder={c.fields.linkedinPlaceholder}
+            inputMode="url"
+            maxLength={300}
+          />
+          <Field
+            name="github"
+            label={c.fields.github}
+            error={errors.github as never}
+            placeholder={c.fields.githubPlaceholder}
+            autoComplete="off"
+            maxLength={300}
+          />
+          <Field
+            name="website"
+            label={c.fields.website}
+            error={errors.website as never}
+            placeholder={c.fields.websitePlaceholder}
+            inputMode="url"
+            maxLength={300}
+          />
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <label className="flex items-start gap-3 text-[15px] leading-relaxed text-[#ccc]">
+              <input
+                type="checkbox"
+                name="consent"
+                required
+                aria-invalid={Boolean(errors.consent)}
+                aria-describedby={errors.consent ? "f-consent-msg" : undefined}
+                className="mt-1 h-4 w-4 shrink-0 accent-[#7a94fd]"
+              />
+              <span>
+                {t.apply.consentLabel}{" "}
+                <Link
+                  href="/privacidade"
+                  target="_blank"
+                  className="font-semibold text-white underline decoration-htp-blue underline-offset-4"
+                >
+                  {t.apply.consentLink}
+                </Link>
+                .
+              </span>
+            </label>
+            {errors.consent ? (
+              <p id="f-consent-msg" className="m-0 pl-7 text-sm text-[#ff6b7a]">
+                {errorText(errors.consent)}
+              </p>
+            ) : null}
+          </div>
+
+          {/* Optional and unchecked by default: refusing does not affect the registration. */}
           <label className="flex items-start gap-3 text-[15px] leading-relaxed text-[#ccc]">
+            <input type="checkbox" name="consentSponsors" className="mt-1 h-4 w-4 shrink-0 accent-[#7a94fd]" />
+            <span>{fill(c.sponsorsConsent, { sponsors: formatDay1Recipients(locale) })}</span>
+          </label>
+
+          {/* Separate, optional and unchecked by default; independent of the recruitment consent. */}
+          <label className="flex items-start gap-3 rounded-2xl border border-[#3a3a3a] p-4 text-[15px] leading-relaxed text-[#ccc]">
             <input
               type="checkbox"
-              name="consent"
-              required
-              aria-invalid={Boolean(errors.consent)}
-              aria-describedby={errors.consent ? "f-consent-msg" : undefined}
+              name="consentEstudar"
+              defaultChecked={false}
               className="mt-1 h-4 w-4 shrink-0 accent-[#7a94fd]"
             />
-            <span>
-              {t.apply.consentLabel}{" "}
-              <Link
-                href="/privacidade"
-                target="_blank"
-                className="font-semibold text-white underline decoration-htp-blue underline-offset-4"
-              >
-                {t.apply.consentLink}
-              </Link>
-              .
-            </span>
+            <span>{c.estudarConsent}</span>
           </label>
-          {errors.consent ? (
-            <p id="f-consent-msg" className="m-0 pl-7 text-sm text-[#ff6b7a]">
-              {errorText(errors.consent)}
-            </p>
-          ) : null}
         </div>
 
-        {/* Optional and unchecked by default: refusing does not affect the registration. */}
-        <label className="flex items-start gap-3 text-[15px] leading-relaxed text-[#ccc]">
-          <input type="checkbox" name="consentSponsors" className="mt-1 h-4 w-4 shrink-0 accent-[#7a94fd]" />
-          <span>{fill(c.sponsorsConsent, { sponsors: formatDay1Recipients(locale) })}</span>
-        </label>
-      </div>
+        <FormError message={formError} />
 
-      <FormError message={formError} />
-
-      <button type="submit" disabled={loading} className={primaryButton}>
-        {loading ? c.submitting : c.submit}
-      </button>
-    </form>
+        <button type="submit" disabled={loading} className={primaryButton}>
+          {loading ? c.submitting : c.submit}
+        </button>
+      </form>
+    </>
   );
 }

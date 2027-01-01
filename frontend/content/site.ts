@@ -29,7 +29,7 @@ export const siteConfig = {
   event: {
     name: "Hack The Path 2027",
     description:
-      "Dois dias de evento presencial e gratuito para estudantes. No dia 20, palestras, talks e stands de empresas, aberto a todos. No dia 21, o hackathon, com participantes selecionados, mentoria, pitches e premiação.",
+      "Dois dias de evento presencial e gratuito para estudantes. No dia 20, palestras, talks e stands de empresas, com vagas limitadas. No dia 21, o hackathon, com participantes selecionados, mentoria, pitches e premiação.",
     startDate: "2027-02-20",
     endDate: "2027-02-21",
     // The venue contract is not signed yet, so the site names only the metro

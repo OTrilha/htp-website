@@ -9,7 +9,7 @@ export const DAY1_EVENT = {
   startUtc: "20270220T110000Z",
   endUtc: "20270220T220000Z",
   location: "Palazzo Cristal Recepções, Cabedelo/PB",
-  summary: { pt: "Hack The Path 2027 — Dia 1 (dia aberto)", en: "Hack The Path 2027 — Day 1 (open day)" },
+  summary: { pt: "Hack The Path 2027 — Dia 1 (vaga não confirmada)", en: "Hack The Path 2027 — Day 1 (spot not confirmed)" },
 } as const;
 
 /** Escapes a text value as RFC 5545 requires. */
@@ -49,8 +49,8 @@ function stamp(date: Date) {
 export function buildDay1Ics({ locale = "pt", now = new Date() }: { locale?: "pt" | "en"; now?: Date } = {}) {
   const description =
     locale === "en"
-      ? "Open day of Hack The Path: talks, panels and company booths. Bring this invite and a photo ID."
-      : "Dia aberto do Hack The Path: palestras, painéis e stands de empresas. Leve este convite e um documento com foto.";
+      ? "Open day of Hack The Path: talks, panels and company booths. This tentative entry does not confirm your spot. Wait for the email confirming your spot or placing you on the waitlist."
+      : "Dia aberto do Hack The Path: palestras, painéis e stands de empresas. Este evento provisório não confirma sua vaga. Aguarde o e-mail dizendo se sua vaga está confirmada ou se você ficou na lista de espera.";
 
   const lines = [
     "BEGIN:VCALENDAR",
