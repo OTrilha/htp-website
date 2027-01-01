@@ -13,7 +13,7 @@ A inscrição do dia aberto (Dia 1, 20/02/2027) sai do Luma e passa a ser feita 
 
 ## Consentimento para patrocinadores
 
-O formulário tem um único checkbox opcional, desmarcado, para compartilhar dados com os patrocinadores. O texto cita nominalmente as organizações definidas em content/day1.ts: CloudWalk, Tako, Valor Capital e Fundação Estudar. A política de privacidade usa a mesma lista. Ao alterar a lista, atualize também day1ConsentVersion em content/privacy.ts (a versão atual é v2).
+O formulário tem um único checkbox opcional, desmarcado, para compartilhar dados com os patrocinadores. O texto cita nominalmente as organizações definidas em content/day1.ts: CloudWalk, Tako e Valor Capital. A política de privacidade usa a mesma lista. Ao alterar a lista, atualize também day1ConsentVersion em content/privacy.ts (a versão atual é v2).
 
 ## Encerramento
 

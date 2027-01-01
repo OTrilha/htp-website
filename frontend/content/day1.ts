@@ -8,7 +8,6 @@ export const day1DataRecipients: readonly string[] = [
   "CloudWalk",
   "Tako",
   "Valor Capital",
-  "Fundação Estudar",
 ];
 
 export function formatDay1Recipients(locale: "pt" | "en", names: readonly string[] = day1DataRecipients): string {
