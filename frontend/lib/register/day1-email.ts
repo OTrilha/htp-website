@@ -1,3 +1,5 @@
+import { siteConfig } from "@/content/site";
+
 import { buildDay1Ics } from "./day1-ics";
 
 /**
@@ -101,6 +103,9 @@ export function buildDay1ConfirmationEmail({
           separate:
             "This registration is only for Day 1. It does not register you for the hackathon (Day 2), which has its own application.",
           calendar: "The attached calendar invite (.ics) tentatively saves the date. The venue is Palazzo Cristal Recepções, Cabedelo/PB.",
+          hackathonHeading: "Want to join the hackathon on Day 2?",
+          hackathonBody: "The hackathon has its own registration, done by team.",
+          hackathonButton: "Register for the hackathon",
           signoff: "Best,\nHack The Path team",
         }
       : {
@@ -112,13 +117,24 @@ export function buildDay1ConfirmationEmail({
           separate:
             "Esta inscrição é só para o Dia 1. Ela não inscreve você no hackathon (Dia 2), que tem inscrição própria.",
           calendar: "O convite de calendário em anexo (.ics) guarda a data provisoriamente. O local é o Palazzo Cristal Recepções, Cabedelo/PB.",
+          hackathonHeading: "Quer participar do hackathon no Dia 2?",
+          hackathonBody: "O hackathon tem inscrição própria, feita em equipe.",
+          hackathonButton: "Inscrever-se no hackathon",
           signoff: "Abraços,\nEquipe Hack The Path",
         };
 
+  const hackathonUrl = new URL("/register/team", siteConfig.url + "/").toString();
   const paragraphs = [copy.greeting, copy.received, copy.pending, copy.separate, copy.calendar];
-  const text = [...paragraphs, copy.signoff].join("\n\n");
+  const text = [
+    ...paragraphs,
+    [copy.hackathonHeading, copy.hackathonBody, copy.hackathonButton + ": " + hackathonUrl].join("\n"),
+    copy.signoff,
+  ].join("\n\n");
   const html =
     paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("") +
+    `<div><p><strong>${escapeHtml(copy.hackathonHeading)}</strong></p>` +
+    `<p>${escapeHtml(copy.hackathonBody)}</p>` +
+    `<p><a href="${escapeHtml(hackathonUrl)}" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#7a94fd;color:#000000;font-weight:700;text-decoration:none;">${escapeHtml(copy.hackathonButton)}</a></p></div>` +
     `<p>${escapeHtml(copy.signoff).replace(/\n/g, "<br>")}</p>`;
 
   return {

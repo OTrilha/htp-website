@@ -247,6 +247,11 @@ const pt = {
           back: "Voltar ao início",
         },
         hackathonLink: "Quer participar do hackathon? Faça a inscrição da sua equipe.",
+        hackathonCta: {
+          heading: "Quer participar do hackathon no Dia 2?",
+          body: "O hackathon tem inscrição própria, feita em equipe.",
+          button: "Inscrever-se no hackathon",
+        },
       },
     team: {
       metaTitle: "Inscrever equipe",
@@ -709,6 +714,11 @@ const en: Copy = {
           back: "Back to home",
         },
         hackathonLink: "Want to join the hackathon? Apply with your team.",
+        hackathonCta: {
+          heading: "Want to join the hackathon on Day 2?",
+          body: "The hackathon has its own registration, done by team.",
+          button: "Register for the hackathon",
+        },
       },
     team: {
       metaTitle: "Register a team",

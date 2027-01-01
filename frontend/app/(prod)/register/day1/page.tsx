@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-
 import { Day1Form } from "@/components/register/day1-form";
 import { RegisterHeading, RegisterShell } from "@/components/register/shell";
 import { getCopy } from "@/lib/i18n/server";
@@ -29,12 +27,6 @@ export default async function Day1Page() {
       <RegisterHeading eyebrow={c.eyebrow} light={c.headingLine1} strong={c.headingLine2} />
 
       <Day1Form closesAt={closing.toISOString()} initiallyClosed={closed} />
-
-      <p className="m-0 text-[15px] text-[#8a8a8a]">
-        <Link href="/register/team" className="font-semibold text-white underline decoration-htp-blue underline-offset-4">
-          {c.hackathonLink}
-        </Link>
-      </p>
     </RegisterShell>
   );
 }

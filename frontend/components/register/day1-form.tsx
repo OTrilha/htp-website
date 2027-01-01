@@ -139,8 +139,17 @@ export function Day1Form({
     </section>
   );
 
+  const hackathonLink = (
+    <p className="m-0 text-[15px] text-[#8a8a8a]">
+      <Link href="/register/team" className="font-semibold text-white underline decoration-htp-blue underline-offset-4">
+        {c.hackathonLink}
+      </Link>
+    </p>
+  );
+
   if (done) {
     const message = c[done === "created" ? "success" : done];
+    const registered = done === "created" || done === "duplicate";
     return (
       <>
         {header(false)}
@@ -152,10 +161,30 @@ export function Day1Form({
             {message.title}
           </p>
           <p className="m-0 max-w-[560px] text-lg leading-relaxed text-[#aaa]">{message.body}</p>
-          <Link href="/" className={primaryButton}>
-            {message.back}
-          </Link>
+          {registered ? null : (
+            <Link href="/" className={primaryButton}>
+              {message.back}
+            </Link>
+          )}
         </div>
+        {registered ? (
+          <section className="flex flex-col items-start gap-4">
+            <div className="flex w-full flex-col items-start gap-4 rounded-[28px] border-[1.5px] border-[#3a3a3a] bg-[#111] p-8 sm:p-10">
+              <h2 className="m-0 text-[clamp(24px,3vw,32px)] font-extrabold leading-tight tracking-[-0.02em]">
+                {c.hackathonCta.heading}
+              </h2>
+              <p className="m-0 text-lg leading-relaxed text-[#aaa]">{c.hackathonCta.body}</p>
+              <Link href="/register/team" className={primaryButton + " max-sm:px-4 text-center"}>
+                {c.hackathonCta.button}
+              </Link>
+            </div>
+            <Link href="/" className="text-[15px] text-[#aaa] underline underline-offset-4 hover:text-white">
+              {message.back}
+            </Link>
+          </section>
+        ) : (
+          hackathonLink
+        )}
       </>
     );
   }
@@ -370,6 +399,7 @@ export function Day1Form({
           {loading ? c.submitting : c.submit}
         </button>
       </form>
+      {hackathonLink}
     </>
   );
 }
