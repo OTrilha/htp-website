@@ -1,0 +1,62 @@
+import { privacyConfig } from "@/content/privacy";
+
+import { buildDay1ConfirmationEmail, getEmailProvider, type EmailProvider } from "./day1-email";
+import { getDay1Repository, type Day1Repository } from "./day1-repository";
+import { HONEYPOT_FIELD, type Day1Data } from "./day1-schema";
+
+export type Day1RegistrationResult =
+  | { ok: true; duplicate: boolean };
+
+export function isDay1HoneypotTriggered(data: Pick<Day1Data, typeof HONEYPOT_FIELD>) {
+  return Boolean(data[HONEYPOT_FIELD]?.trim());
+}
+
+/**
+ * Stores a Day 1 registration as pending and sends the confirmation email.
+ * A repeated email is not an error: it answers duplicate = true.
+ * A failed email never fails the registration.
+ */
+export async function registerDay1(
+  data: Day1Data,
+  meta: { userAgent?: string } = {},
+  deps: { repository?: Day1Repository; email?: EmailProvider; now?: Date } = {},
+): Promise<Day1RegistrationResult> {
+  if (isDay1HoneypotTriggered(data)) {
+    return { ok: true, duplicate: false };
+  }
+
+  const repository = deps.repository ?? getDay1Repository();
+  const now = deps.now ?? new Date();
+
+  const { inserted } = await repository.insert({
+    email: data.email,
+    name: data.name,
+    phone: data.phone,
+    city: data.city,
+    state: data.state,
+    educationLevel: data.level,
+    institution: data.institution,
+    course: data.course,
+    linkedin: data.linkedin,
+    locale: data.locale,
+    consentPrivacyVersion: privacyConfig.day1ConsentVersion,
+    consentPrivacyAt: now,
+    consentSponsors: data.consentSponsors,
+    consentSponsorsAt: data.consentSponsors ? now : null,
+    userAgent: meta.userAgent,
+    source: data.source ?? "register",
+  });
+
+  if (!inserted) return { ok: true, duplicate: true };
+
+  const provider = deps.email ?? getEmailProvider();
+  if (provider.name !== "none") {
+    try {
+      await provider.send({ to: data.email, ...buildDay1ConfirmationEmail({ name: data.name, locale: data.locale, now }) });
+    } catch (error) {
+      console.error("[day1] Confirmation email failed:", error instanceof Error ? error.message : error);
+    }
+  }
+
+  return { ok: true, duplicate: false };
+}
