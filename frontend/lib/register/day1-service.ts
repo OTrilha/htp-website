@@ -1,11 +1,13 @@
 import { privacyConfig } from "@/content/privacy";
 
+import { isDay1Closed } from "./day1-closing";
 import { buildDay1ConfirmationEmail, getEmailProvider, type EmailProvider } from "./day1-email";
 import { getDay1Repository, type Day1Repository } from "./day1-repository";
 import { HONEYPOT_FIELD, type Day1Data } from "./day1-schema";
 
 export type Day1RegistrationResult =
-  | { ok: true; duplicate: boolean };
+  | { ok: true; duplicate: boolean }
+  | { ok: false; closed: true };
 
 export function isDay1HoneypotTriggered(data: Pick<Day1Data, typeof HONEYPOT_FIELD>) {
   return Boolean(data[HONEYPOT_FIELD]?.trim());
@@ -21,6 +23,10 @@ export async function registerDay1(
   meta: { userAgent?: string } = {},
   deps: { repository?: Day1Repository; email?: EmailProvider; now?: Date } = {},
 ): Promise<Day1RegistrationResult> {
+  if (isDay1Closed(deps.now ?? new Date())) {
+    return { ok: false, closed: true };
+  }
+
   if (isDay1HoneypotTriggered(data)) {
     return { ok: true, duplicate: false };
   }
@@ -44,7 +50,8 @@ export async function registerDay1(
     consentSponsors: data.consentSponsors,
     consentSponsorsAt: data.consentSponsors ? now : null,
     userAgent: meta.userAgent,
-    source: data.source ?? "register",
+    // Only the approval run creates 'hackathon' rows.
+    source: data.source === "hackathon" ? "register" : (data.source ?? "register"),
   });
 
   if (!inserted) return { ok: true, duplicate: true };

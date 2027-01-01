@@ -97,7 +97,7 @@ export function buildDay1ConfirmationEmail({
           greeting: `Hi, ${firstName}!`,
           received: "We received your registration for Day 1 of Hack The Path (February 20, 2027).",
           pending:
-            "This email confirms we received it. Your spot is confirmed only after the selection: we will email you to say whether you are approved or on the waitlist.",
+            "This email confirms we received it. Your spot is confirmed only after the hackathon result, around January 21: we will email you to say whether you are approved or on the waitlist.",
           separate:
             "This registration is only for Day 1. It does not register you for the hackathon (Day 2), which has its own application.",
           calendar: "The attached calendar invite (.ics) saves the date. The venue is Palazzo Cristal Recepções, Cabedelo/PB.",
@@ -108,7 +108,7 @@ export function buildDay1ConfirmationEmail({
           greeting: `Oi, ${firstName}!`,
           received: "Recebemos sua inscrição para o Dia 1 do Hack The Path (20 de fevereiro de 2027).",
           pending:
-            "Este e-mail confirma o recebimento. Sua vaga só é confirmada depois da seleção: vamos te avisar por e-mail se você foi aprovado ou se ficou na lista de espera.",
+            "Este e-mail confirma o recebimento. Sua vaga só é confirmada depois do resultado do hackathon, por volta de 21/01: vamos te avisar por e-mail se você foi aprovado ou se ficou na lista de espera.",
           separate:
             "Esta inscrição é só para o Dia 1. Ela não inscreve você no hackathon (Dia 2), que tem inscrição própria.",
           calendar: "O convite de calendário em anexo (.ics) guarda a data. O local é o Palazzo Cristal Recepções, Cabedelo/PB.",

@@ -1,5 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 
+import type { Day1ApprovalPlan } from "./day1-approval";
+import type { HackathonApproved } from "./day1-hackathon";
 import type { Day1Status } from "./day1-schema";
 
 export type Day1InsertInput = {
@@ -26,6 +28,7 @@ export type Day1Row = {
   email: string;
   status: Day1Status;
   createdAt: Date;
+  source?: string | null;
 };
 
 export interface Day1Repository {
@@ -34,6 +37,7 @@ export interface Day1Repository {
   /** Every registration, oldest first. Used by the approval run. */
   list(): Promise<Day1Row[]>;
   setStatus(ids: string[], status: Day1Status, at: Date): Promise<void>;
+  applyApproval(plan: Day1ApprovalPlan, newHackathon: HackathonApproved[], at: Date): Promise<void>;
 }
 
 function db() {
@@ -71,13 +75,14 @@ export const neonDay1Repository: Day1Repository = {
 
   async list() {
     const rows = await db()`
-      select id, email, status, created_at from day1_registrations order by created_at, id
+      select id, email, status, created_at, source from day1_registrations order by created_at, id
     `;
     return rows.map((row) => ({
       id: String(row.id),
       email: String(row.email),
       status: row.status as Day1Status,
       createdAt: new Date(row.created_at as string),
+      source: (row.source as string | null) ?? null,
     }));
   },
 
@@ -90,6 +95,38 @@ export const neonDay1Repository: Day1Repository = {
       where id = any(${ids}::uuid[])
     `;
   },
+  async applyApproval(plan, newHackathon, at) {
+    const sql = db();
+    const timestamp = at.toISOString();
+    const approved = [...plan.hackathonApproved, ...plan.publicApproved];
+    const rows = JSON.stringify(newHackathon);
+
+    await sql.transaction([
+      sql`update day1_registrations
+          set status = 'approved', approved_at = ${timestamp}::timestamptz
+          where id = any(${approved}::uuid[])`,
+      sql`update day1_registrations
+          set status = 'waitlist'
+          where id = any(${plan.waitlist}::uuid[])`,
+      sql`insert into day1_registrations (
+            email, name, phone, city, state, education_level, institution, course, linkedin, locale,
+            status, created_at, approved_at, consent_privacy_version, consent_privacy_at,
+            consent_sponsors, consent_sponsors_at, source
+          )
+          select x.email, x.name, x.phone, x.city, x.state, x.education_level, x.institution, x.course, x.linkedin, x.locale,
+                 'approved', ${timestamp}::timestamptz, ${timestamp}::timestamptz,
+                 x.consent_privacy_version, x.consent_privacy_at, x.consent_sponsors, x.consent_sponsors_at, 'hackathon'
+          from jsonb_to_recordset(${rows}::jsonb) as x(
+            email text, name text, phone text, city text, state text, education_level text,
+            institution text, course text, linkedin text, locale text,
+            consent_privacy_version text, consent_privacy_at timestamptz,
+            consent_sponsors boolean, consent_sponsors_at timestamptz
+          )
+          on conflict (email) do update
+            set status = 'approved', approved_at = excluded.approved_at
+            where day1_registrations.status not in ('cancelled', 'declined')`,
+    ]);
+  },
 };
 
 /**
@@ -97,13 +134,15 @@ export const neonDay1Repository: Day1Repository = {
  * NEXT_PUBLIC_REGISTER_MOCK=1 outside production (see getDay1Repository).
  * It lives for as long as the dev server process does.
  */
-export function createMemoryDay1Repository(seed: Day1Row[] = []): Day1Repository & { emails: Set<string> } {
+export function createMemoryDay1Repository(seed: Day1Row[] = []): Day1Repository & { emails: Set<string>; imported: HackathonApproved[] } {
   const rows = [...seed];
   const emails = new Set(seed.map((row) => row.email));
+  const imported: HackathonApproved[] = [];
   let counter = 0;
 
   return {
     emails,
+    imported,
     async insert(input) {
       if (emails.has(input.email)) return { inserted: false };
       emails.add(input.email);
@@ -116,6 +155,21 @@ export function createMemoryDay1Repository(seed: Day1Row[] = []): Day1Repository
     },
     async setStatus(ids, status) {
       for (const row of rows) if (ids.includes(row.id)) row.status = status;
+    },
+    async applyApproval(plan, newHackathon, at) {
+      await this.setStatus([...plan.hackathonApproved, ...plan.publicApproved], "approved", at);
+      await this.setStatus(plan.waitlist, "waitlist", at);
+      for (const person of newHackathon) {
+        if (emails.has(person.email)) {
+          const existing = rows.find((row) => row.email === person.email);
+          if (existing && existing.status !== "cancelled" && existing.status !== "declined") existing.status = "approved";
+          continue;
+        }
+        emails.add(person.email);
+        imported.push(person);
+        counter += 1;
+        rows.push({ id: "mock-" + counter, email: person.email, status: "approved", createdAt: at, source: "hackathon" });
+      }
     },
   };
 }

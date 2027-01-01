@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { track as capture, waitlistFailureReason } from "@/lib/analytics/events";
+import { formatDay1Recipients } from "@/content/day1";
+import { fill } from "@/lib/fill";
 import { useCopy } from "@/lib/i18n/context";
 import { Day1ApiError, submitDay1 } from "@/lib/register/day1-client";
 import {
@@ -26,10 +28,17 @@ import {
   primaryButton,
 } from "./fields";
 
-type Done = "created" | "duplicate";
+type Done = "created" | "duplicate" | "closed";
 
 /** Day 1 (open day) registration, in the site instead of Luma. */
-export function Day1Form() {
+export function Day1Form({
+  closesAt,
+  initiallyClosed = false,
+}: {
+  /** ISO instant from which registration is closed. */
+  closesAt: string;
+  initiallyClosed?: boolean;
+}) {
   const { locale, t } = useCopy();
   const c = t.apply.day1;
   const formRef = useRef<HTMLFormElement>(null);
@@ -37,7 +46,19 @@ export function Day1Form() {
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
   const [level, setLevel] = useState("");
-  const [done, setDone] = useState<Done | null>(null);
+  const [done, setDone] = useState<Done | null>(initiallyClosed ? "closed" : null);
+
+  // Closes the form if the page stays open until the deadline.
+  useEffect(() => {
+    const remaining = new Date(closesAt).getTime() - Date.now();
+    // setTimeout overflows above 2^31 - 1 ms; the page is re-checked on submit anyway.
+    if (remaining > 0 && remaining <= 2_147_483_647) {
+      const timer = window.setTimeout(() => {
+        setDone((current) => current ?? "closed");
+      }, remaining);
+      return () => window.clearTimeout(timer);
+    }
+  }, [closesAt]);
 
   const courseOptional = LEVELS_WITH_OPTIONAL_COURSE.includes(level as (typeof LEVELS)[number]);
   const errorText = (code: Day1IssueCode | undefined) =>
@@ -45,6 +66,10 @@ export function Day1Form() {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (Date.now() >= new Date(closesAt).getTime()) {
+      setDone("closed");
+      return;
+    }
     const data = new FormData(event.currentTarget);
     const value = (name: string) => String(data.get(name) ?? "");
     const body = {
@@ -76,6 +101,11 @@ export function Day1Form() {
       setDone(duplicate ? "duplicate" : "created");
     } catch (error) {
       const status = error instanceof Day1ApiError ? error.status : undefined;
+      if (error instanceof Day1ApiError && error.closed) {
+        setDone("closed");
+        setLoading(false);
+        return;
+      }
       if (error instanceof Day1ApiError && error.issues) {
         const serverIssues: Record<string, Day1IssueCode> = {};
         for (const [field, code] of Object.entries(error.issues)) {
@@ -94,7 +124,7 @@ export function Day1Form() {
   };
 
   if (done) {
-    const message = done === "duplicate" ? c.duplicate : c.success;
+    const message = c[done === "created" ? "success" : done];
     return (
       <div
         role="status"
@@ -216,7 +246,7 @@ export function Day1Form() {
         {/* Optional and unchecked by default: refusing does not affect the registration. */}
         <label className="flex items-start gap-3 text-[15px] leading-relaxed text-[#ccc]">
           <input type="checkbox" name="consentSponsors" className="mt-1 h-4 w-4 shrink-0 accent-[#7a94fd]" />
-          <span>{c.sponsorsConsent}</span>
+          <span>{fill(c.sponsorsConsent, { sponsors: formatDay1Recipients(locale) })}</span>
         </label>
       </div>
 

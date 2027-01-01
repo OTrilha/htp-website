@@ -23,7 +23,7 @@ describe("day 1 calendar invite", () => {
     const email = buildDay1ConfirmationEmail({ name: "Ana Lima" });
     expect(email.text).toContain("Oi, Ana!");
     expect(email.text).toContain("Recebemos sua inscrição");
-    expect(email.text).toContain("depois da seleção");
+    expect(email.text).toContain("depois do resultado do hackathon, por volta de 21/01");
     expect(email.attachments?.[0].filename).toBe("hack-the-path-dia-1.ics");
   });
 });

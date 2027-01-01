@@ -1,37 +1,29 @@
 /**
  * Day 1 approval run. Admin-only: run it by hand from frontend/, never exposed
- * as a route.
+ * as a route. Run after the hackathon result.
  *
- *   node scripts/approve-day1.ts --hackathon-approved aprovados.txt            # dry run, prints the plan
- *   node scripts/approve-day1.ts --hackathon-approved aprovados.txt --apply    # writes the statuses
- *   node scripts/approve-day1.ts --hackathon-approved aprovados.csv --registrations dia1.json
+ *   npm run approve:day1 -- --hackathon-approved aprovados.csv            # dry run (default)
+ *   npm run approve:day1 -- --hackathon-approved aprovados.csv --apply    # writes
+ *   npm run approve:day1 -- --hackathon-approved aprovados.json --registrations dia1.json
  *
- * --hackathon-approved: file with the emails approved for the hackathon, one per
- *   line (or a CSV whose first column is the email; a header line is ignored).
+ * --hackathon-approved: CSV or JSON list; email and name are required, other
+ *   fields are optional. Format documented in DAY1-REGISTRATION.md.
  * --registrations: optional JSON export of day1_registrations
- *   ([{ id, email, status, created_at }]). Without it, the script reads
+ *   ([{ id, email, status, created_at, source }]). Without it, the script reads
  *   DATABASE_URL from the environment or from .env.local.
  * Without --apply nothing is written.
- *
- * Run with: npm run approve:day1 -- --hackathon-approved <arquivo> [--apply]
- * (uses tsx, no build step). See DAY1-REGISTRATION.md.
  */
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 
-import { planDay1Approval, type Day1ApprovalCandidate } from "../lib/register/day1-approval";
+import type { Day1ApprovalCandidate } from "../lib/register/day1-approval";
+import { runDay1Approval } from "../lib/register/day1-approval-run";
+import { parseHackathonApproved } from "../lib/register/day1-hackathon";
 import { neonDay1Repository } from "../lib/register/day1-repository";
 
 function arg(name: string) {
   const index = process.argv.indexOf(name);
   return index >= 0 ? process.argv[index + 1] : undefined;
-}
-
-function readEmails(file: string) {
-  return readFileSync(file, "utf8")
-    .split(/\r?\n/)
-    .map((line) => line.split(/[,;\t]/)[0].replace(/^"|"$/g, "").trim())
-    .filter((value) => value.includes("@"));
 }
 
 function loadEnvLocal() {
@@ -48,12 +40,20 @@ async function main() {
   const registrationsFile = arg("--registrations");
   const apply = process.argv.includes("--apply");
 
-  if (!hackathonFile) {
-    console.error("Uso: node scripts/approve-day1.ts --hackathon-approved <arquivo> [--registrations <json>] [--apply]");
+  if (!hackathonFile || hackathonFile.startsWith("--")) {
+    console.error("Uso: npm run approve:day1 -- --hackathon-approved <arquivo.csv|arquivo.json> [--registrations <json>] [--apply]");
+    process.exit(1);
+  }
+  if (!/\.(csv|json)$/i.test(hackathonFile)) {
+    console.error("--hackathon-approved precisa ser um arquivo .csv ou .json.");
+    process.exit(1);
+  }
+  if (apply && registrationsFile) {
+    console.error("--apply só funciona lendo do banco (sem --registrations).");
     process.exit(1);
   }
 
-  const hackathonEmails = readEmails(hackathonFile);
+  const hackathon = parseHackathonApproved(readFileSync(hackathonFile, "utf8"), hackathonFile);
 
   let registrations: Day1ApprovalCandidate[];
   if (registrationsFile) {
@@ -63,36 +63,32 @@ async function main() {
       email: String(row.email),
       status: row.status as Day1ApprovalCandidate["status"],
       createdAt: String(row.created_at ?? row.createdAt),
+      source: typeof row.source === "string" ? row.source : null,
     }));
   } else {
     loadEnvLocal();
     registrations = await neonDay1Repository.list();
   }
 
-  const plan = planDay1Approval(registrations, hackathonEmails);
-  const registered = new Set(registrations.map((row) => row.email.trim().toLowerCase()));
-  const missing = hackathonEmails.filter((email) => !registered.has(email.trim().toLowerCase()));
+  const { plan, newHackathon } = await runDay1Approval({
+    registrations,
+    hackathon,
+    apply,
+    repository: apply ? neonDay1Repository : undefined,
+  });
 
-  console.log(`Inscrições no dia 1: ${registrations.length}`);
-  console.log(`Aprovados no hackathon (vaga garantida): ${plan.hackathonApproved.length}`);
-  console.log(`Aprovados nas 150 vagas públicas: ${plan.publicApproved.length}`);
-  console.log(`Lista de espera: ${plan.waitlist.length}`);
-  console.log(`Ignorados (cancelados ou recusados): ${plan.skipped.length}`);
-  console.log(`Aprovados no hackathon sem inscrição no dia 1: ${missing.length}`);
+  console.log("Inscrições no dia 1: " + registrations.length);
+  console.log("Aprovados no hackathon já inscritos (vaga garantida): " + plan.hackathonApproved.length);
+  console.log("Aprovados no hackathon sem inscrição no dia 1 (nova inscrição aprovada): " + newHackathon.length);
+  console.log("Aprovados nas 150 vagas públicas: " + plan.publicApproved.length);
+  console.log("Lista de espera: " + plan.waitlist.length);
+  console.log("Ignorados (cancelados ou recusados): " + plan.skipped.length);
 
   if (!apply) {
     console.log("Simulação: nada foi gravado. Rode de novo com --apply para gravar.");
     return;
   }
-  if (registrationsFile) {
-    console.error("--apply só funciona lendo do banco (sem --registrations).");
-    process.exit(1);
-  }
-
-  const now = new Date();
-  await neonDay1Repository.setStatus([...plan.hackathonApproved, ...plan.publicApproved], "approved", now);
-  await neonDay1Repository.setStatus(plan.waitlist, "waitlist", now);
-  console.log("Status gravados.");
+  console.log("Inscrições e status gravados.");
 }
 
 main().catch((error) => {

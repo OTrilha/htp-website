@@ -216,17 +216,22 @@ const pt = {
           linkedinPlaceholder: "linkedin.com/in/seu-perfil",
         },
         sponsorsConsent:
-          "Aceito que meus dados sejam compartilhados com os patrocinadores do Hack The Path para recrutamento e contato sobre oportunidades. É opcional e não afeta minha inscrição.",
+          "Aceito que meus dados sejam compartilhados com {sponsors} para recrutamento e contato sobre oportunidades. É opcional e não afeta minha inscrição.",
         submit: "Inscrever no Dia 1",
         submitting: "Enviando...",
         success: {
           title: "Inscrição recebida.",
-          body: "Recebemos sua inscrição para o Dia 1. A confirmação da vaga chega por e-mail depois da seleção. Fique de olho na caixa de entrada.",
+          body: "Recebemos sua inscrição para o Dia 1. A confirmação da sua vaga será enviada por e-mail depois do resultado do hackathon, por volta de 21/01. Fique de olho na caixa de entrada.",
           back: "Voltar ao início",
         },
         duplicate: {
           title: "Você já está inscrito.",
           body: "Este e-mail já tem uma inscrição no Dia 1. Não precisa se inscrever de novo.",
+          back: "Voltar ao início",
+        },
+        closed: {
+          title: "Inscrições encerradas.",
+          body: "O prazo para se inscrever no Dia 1 terminou. Obrigado pelo seu interesse no Hack The Path.",
           back: "Voltar ao início",
         },
         hackathonLink: "Quer participar do hackathon? Faça a inscrição da sua equipe.",
@@ -414,7 +419,7 @@ const pt = {
       },
       data: {
         title: "Dados coletados",
-        body: "Na waitlist, coletamos: endereço de e-mail, origem do formulário (seção principal ou chamada final da página), data do consentimento, versão do texto aceito e informações técnicas do navegador (user-agent). Na inscrição do hackathon, coletamos: nome, data de nascimento, e-mail, telefone, instituição, curso, nível de ensino, cargo e empresa (opcional), links (opcionais), tamanho da camisa, as respostas às perguntas de seleção e, do líder, o link do vídeo da equipe. Usamos esses dados para a seleção e a organização do evento. Na inscrição do dia aberto (Dia 1), coletamos: nome completo, e-mail, telefone, cidade, estado, nível de ensino, instituição, curso, LinkedIn (opcional), a data e a versão do aceite da política de privacidade, se você aceitou o compartilhamento com os patrocinadores e informações técnicas do navegador (user-agent). Os dados compartilhados com patrocinadores, só de quem aceitou, são usados para recrutamento. Não armazenamos endereço IP.",
+        body: "Na waitlist, coletamos: endereço de e-mail, origem do formulário (seção principal ou chamada final da página), data do consentimento, versão do texto aceito e informações técnicas do navegador (user-agent). Na inscrição do hackathon, coletamos: nome, data de nascimento, e-mail, telefone, instituição, curso, nível de ensino, cargo e empresa (opcional), links (opcionais), tamanho da camisa, as respostas às perguntas de seleção e, do líder, o link do vídeo da equipe. Usamos esses dados para a seleção e a organização do evento. Na inscrição do dia aberto (Dia 1), coletamos: nome completo, e-mail, telefone, cidade, estado, nível de ensino, instituição, curso, LinkedIn (opcional), a data e a versão do aceite da política de privacidade, se você aceitou o compartilhamento com os patrocinadores e informações técnicas do navegador (user-agent). Os dados compartilhados com {sponsors}, só de quem aceitou, são usados para recrutamento. Não armazenamos endereço IP.",
       },
       metrics: {
         title: "Métricas de uso",
@@ -658,17 +663,22 @@ const en: Copy = {
           linkedinPlaceholder: "linkedin.com/in/your-profile",
         },
         sponsorsConsent:
-          "I agree to share my data with Hack The Path sponsors for recruiting and contact about opportunities. This is optional and does not affect my registration.",
+          "I agree to share my data with {sponsors} for recruiting and contact about opportunities. This is optional and does not affect my registration.",
         submit: "Register for Day 1",
         submitting: "Sending...",
         success: {
           title: "Registration received.",
-          body: "We received your Day 1 registration. Your spot is confirmed by email after the selection. Keep an eye on your inbox.",
+          body: "We received your Day 1 registration. We will confirm your spot by email after the hackathon result, around January 21. Keep an eye on your inbox.",
           back: "Back to home",
         },
         duplicate: {
           title: "You are already registered.",
           body: "This email already has a Day 1 registration. There is no need to register again.",
+          back: "Back to home",
+        },
+        closed: {
+          title: "Registration closed.",
+          body: "The deadline to register for Day 1 has passed. Thank you for your interest in Hack The Path.",
           back: "Back to home",
         },
         hackathonLink: "Want to join the hackathon? Apply with your team.",
@@ -856,7 +866,7 @@ const en: Copy = {
       },
       data: {
         title: "Data we collect",
-        body: "For the waitlist, we collect: email address, the form's origin (main section or the page's closing call to action), consent date, the version of the text accepted, and technical browser information (user-agent). For hackathon applications, we collect: name, date of birth, email, phone, institution, major, education level, role and company (optional), links (optional), T-shirt size, the answers to the selection questions and, from the leader, the team video link. We use this data for selection and to run the event. For open day (Day 1) registration, we collect: full name, email, phone, city, state, education level, school or university, major, LinkedIn (optional), the date and version of the privacy policy acceptance, whether you agreed to share data with sponsors, and technical browser information (user-agent). Data shared with sponsors, only from those who agreed, is used for recruiting. We do not store IP addresses.",
+        body: "For the waitlist, we collect: email address, the form's origin (main section or the page's closing call to action), consent date, the version of the text accepted, and technical browser information (user-agent). For hackathon applications, we collect: name, date of birth, email, phone, institution, major, education level, role and company (optional), links (optional), T-shirt size, the answers to the selection questions and, from the leader, the team video link. We use this data for selection and to run the event. For open day (Day 1) registration, we collect: full name, email, phone, city, state, education level, school or university, major, LinkedIn (optional), the date and version of the privacy policy acceptance, whether you agreed to share data with sponsors, and technical browser information (user-agent). Data shared with {sponsors}, only from those who agreed, is used for recruiting. We do not store IP addresses.",
       },
       metrics: {
         title: "Usage metrics",

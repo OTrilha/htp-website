@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { EmailProvider } from "@/lib/register/day1-email";
 import { createMemoryDay1Repository } from "@/lib/register/day1-repository";
@@ -31,6 +31,16 @@ function fakeEmail(): EmailProvider & { sent: { to: string; attachments?: unknow
 }
 
 describe("registerDay1", () => {
+  beforeAll(() => {
+    vi.stubEnv("DAY1_REGISTRATION_CLOSES_AT", "");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-10T12:00:00-03:00"));
+  });
+  afterAll(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
   it("stores a new registration as pending and sends the confirmation with the .ics", async () => {
     const repository = createMemoryDay1Repository();
     const email = fakeEmail();

@@ -18,6 +18,7 @@ export type Day1ApprovalCandidate = {
   email: string;
   status: Day1Status;
   createdAt: Date | string;
+  source?: string | null;
 };
 
 export type Day1ApprovalPlan = {
@@ -57,7 +58,7 @@ export function planDay1Approval(
 
   let publicApproved = 0;
   for (const row of queue) {
-    if (hackathon.has(normalizeEmail(row.email))) {
+    if (hackathon.has(normalizeEmail(row.email)) || row.source === "hackathon") {
       plan.hackathonApproved.push(row.id);
     } else if (publicApproved < publicSeats) {
       plan.publicApproved.push(row.id);
