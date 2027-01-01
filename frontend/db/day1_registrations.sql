@@ -60,5 +60,15 @@ alter table day1_registrations
   add column if not exists resend_count              integer not null default 0,
   add column if not exists resend_window_started_at  timestamptz;
 
+-- Idempotency: the browser generates submission_id once per form, so retries and
+-- double clicks cannot create a second row. imported_from_fallback marks rows
+-- re-imported from the fallback email by scripts/reimport-day1-fallback.ts.
+alter table day1_registrations
+  add column if not exists submission_id         uuid,
+  add column if not exists imported_from_fallback boolean not null default false;
+
+create unique index if not exists day1_registrations_submission_id_key
+  on day1_registrations (submission_id) where submission_id is not null;
+
 create index if not exists day1_registrations_created_at_idx on day1_registrations (created_at);
 create index if not exists day1_registrations_status_idx on day1_registrations (status);

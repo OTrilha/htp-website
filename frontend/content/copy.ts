@@ -252,6 +252,24 @@ const pt = {
           body: "O hackathon tem inscrição própria, feita em equipe.",
           button: "Inscrever-se no hackathon",
         },
+        errors: {
+          invalidRequest: "Não conseguimos ler os dados enviados. Recarregue a página e tente de novo.",
+          failed: "Não foi possível concluir sua inscrição agora. Seus dados continuam preenchidos: tente de novo em instantes ou fale com a gente no WhatsApp.",
+          offline: "Você parece estar sem conexão. Seus dados continuam preenchidos: conecte-se e tente de novo.",
+          code: "Código do erro:",
+          whatsapp: "Falar com a gente no WhatsApp",
+          whatsappText: "Oi! Tentei me inscrever no Dia 1 do Hack The Path e deu erro.",
+          draftRestored: "Recuperamos os dados que você já tinha preenchido, menos o CPF.",
+        },
+        fallback: {
+          title: "Recebemos seus dados!",
+          body: "Recebemos seus dados, mas houve uma instabilidade. Vamos confirmar por e-mail. Guarde o código abaixo caso precise falar com a gente.",
+        },
+        boundary: {
+          title: "Algo deu errado nesta página.",
+          body: "Recarregue a página. Seus dados preenchidos, menos o CPF, ficam guardados neste navegador. Se o problema continuar, fale com a gente no WhatsApp.",
+          retry: "Tentar de novo",
+        },
         resend: {
           link: "Não recebi meu e-mail de confirmação",
           heading: "Reenviar e-mail de confirmação",
@@ -731,6 +749,24 @@ const en: Copy = {
           heading: "Want to join the hackathon on Day 2?",
           body: "The hackathon has its own registration, done by team.",
           button: "Register for the hackathon",
+        },
+        errors: {
+          invalidRequest: "We couldn't read the submitted data. Reload the page and try again.",
+          failed: "We couldn't complete your registration right now. Your details are still filled in: try again in a moment or contact us on WhatsApp.",
+          offline: "You seem to be offline. Your details are still filled in: reconnect and try again.",
+          code: "Error code:",
+          whatsapp: "Contact us on WhatsApp",
+          whatsappText: "Hi! I tried to register for Day 1 of Hack The Path and got an error.",
+          draftRestored: "We restored the details you had already filled in, except your CPF.",
+        },
+        fallback: {
+          title: "We received your details!",
+          body: "We received your details, but there was a temporary problem. We will confirm by email. Keep the code below in case you need to contact us.",
+        },
+        boundary: {
+          title: "Something went wrong on this page.",
+          body: "Reload the page. Your filled-in details, except your CPF, stay saved in this browser. If the problem continues, contact us on WhatsApp.",
+          retry: "Try again",
         },
         resend: {
           link: "I didn't receive my confirmation email",

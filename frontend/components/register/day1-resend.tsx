@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { track as capture } from "@/lib/analytics/events";
 import { day1SupportWhatsAppUrl } from "@/content/day1";
 import { useCopy } from "@/lib/i18n/context";
 import { day1ResendSchema } from "@/lib/register/day1-resend-schema";
@@ -43,6 +44,7 @@ export function Day1Resend({ initialEmail = "" }: { initialEmail?: string }) {
     }
     setError(undefined);
     setLoading(true);
+    capture("day1_resend_requested", {});
     try {
       const response = await fetch("/api/register/day1/resend", {
         method: "POST",

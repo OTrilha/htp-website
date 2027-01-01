@@ -98,8 +98,13 @@ describe("Day 1 confirmation resend", () => {
   it("returns the same generic response for registered and unknown emails", async () => {
     const known = await resend({ email: "ana@example.com", locale: "pt" });
     const unknown = await resend({ email: "ninguem@example.com", locale: "pt" });
-    expect(known).toEqual({ status: 200, body: { ok: true, message: generic } });
-    expect(unknown).toEqual(known);
+    expect(known).toEqual({ status: 200, body: { ok: true, message: generic, requestId: expect.any(String) } });
+    // Each request has its own id; everything else must be identical.
+    expect({ ...unknown, body: { ...unknown.body, requestId: undefined } }).toEqual({
+      ...known,
+      body: { ...known.body, requestId: undefined },
+    });
+    expect(unknown.body.requestId).toEqual(expect.any(String));
   });
 
   it("resends only to a registered email, with the calendar invite and hackathon link", async () => {
@@ -127,13 +132,13 @@ describe("Day 1 confirmation resend", () => {
     for (let i = 0; i < 3; i++) {
       expect(await resend({ email: "ana@example.com" })).toEqual({
         status: 200,
-        body: { ok: true, message: generic },
+        body: { ok: true, message: generic, requestId: expect.any(String) },
       });
     }
     expect(state.send).toHaveBeenCalledTimes(3);
 
     const blocked = await resend({ email: "ANA@example.com" });
-    expect(blocked).toEqual({ status: 200, body: { ok: true, message: generic } });
+    expect(blocked).toEqual({ status: 200, body: { ok: true, message: generic, requestId: expect.any(String) } });
     expect(state.send).toHaveBeenCalledTimes(3);
 
     vi.setSystemTime(new Date("2027-01-10T13:00:00-03:00"));
@@ -147,7 +152,7 @@ describe("Day 1 confirmation resend", () => {
       await resend({ email: "ninguem" + i + "@example.com" }, ip);
     }
     const blocked = await resend({ email: "ana@example.com" }, ip);
-    expect(blocked).toEqual({ status: 200, body: { ok: true, message: generic } });
+    expect(blocked).toEqual({ status: 200, body: { ok: true, message: generic, requestId: expect.any(String) } });
     expect(state.send).not.toHaveBeenCalled();
 
     await resend({ email: "ana@example.com" }, "another-test-ip");
@@ -162,7 +167,7 @@ describe("Day 1 confirmation resend", () => {
 
   it("ignores honeypot submissions with the same generic response", async () => {
     const result = await resend({ email: "ana@example.com", [HONEYPOT_FIELD]: "spam" });
-    expect(result).toEqual({ status: 200, body: { ok: true, message: generic } });
+    expect(result).toEqual({ status: 200, body: { ok: true, message: generic, requestId: expect.any(String) } });
     expect(state.send).not.toHaveBeenCalled();
   });
 
@@ -183,7 +188,7 @@ describe("Day 1 confirmation resend", () => {
     state.send.mockRejectedValueOnce(new Error("failed for ana@example.com"));
     expect(await resend({ email: "ana@example.com" })).toEqual({
       status: 200,
-      body: { ok: true, message: generic },
+      body: { ok: true, message: generic, requestId: expect.any(String) },
     });
     expect(log).toHaveBeenCalled();
     expect(JSON.stringify(log.mock.calls)).not.toContain("ana@example.com");
@@ -191,7 +196,7 @@ describe("Day 1 confirmation resend", () => {
     vi.spyOn(repository as Day1Repository, "claimResend").mockRejectedValueOnce(new Error("db ana@example.com"));
     expect(await resend({ email: "ana@example.com" })).toEqual({
       status: 200,
-      body: { ok: true, message: generic },
+      body: { ok: true, message: generic, requestId: expect.any(String) },
     });
   });
 

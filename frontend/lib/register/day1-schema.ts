@@ -175,6 +175,8 @@ export const day1Schema = z
     locale: z.enum(["pt", "en"], { error: "invalid" }).default("pt"),
     source: z.enum(DAY1_SOURCES).optional(),
     [HONEYPOT_FIELD]: z.string().max(500).optional(),
+    // Client-generated id, reused on retries so they cannot create a second row.
+    submissionId: z.uuid({ error: "invalid" }).optional().catch(undefined),
   })
   .superRefine((value, ctx) => {
     if (!LEVELS_WITH_OPTIONAL_COURSE.includes(value.level)) {
