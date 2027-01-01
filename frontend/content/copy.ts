@@ -15,7 +15,7 @@ const pt = {
       "Hackathon gratuito para estudantes, 20 e 21 de fevereiro de 2027, na Grande João Pessoa. Um dia de palestras e empresas, um dia de código. Inscreva-se.",
     ogAlt: "Hack The Path — O maior hackathon da história do Nordeste",
     eventDescription:
-      "Dois dias de evento presencial e gratuito para estudantes. No dia 20, palestras, talks e stands de empresas, com vagas limitadas. No dia 21, o hackathon, com participantes selecionados, mentoria, pitches e premiação.",
+      "Dois dias de evento presencial e gratuito para estudantes. No dia 20, palestras, talks e stands de empresas. No dia 21, o hackathon, com participantes selecionados, mentoria, pitches e premiação.",
     locationName: "Grande João Pessoa",
     privacyTitle: "Política de privacidade",
     privacyDescription: "Como o {name} trata dados pessoais da waitlist e inscrições.",
@@ -71,7 +71,7 @@ const pt = {
       {
         number: "01",
         date: "20 fev",
-        access: "Vagas limitadas",
+        access: "Dia aberto",
         title: "Painéis, talks e stands de empresas.",
         description:
           "Qualquer estudante, de qualquer curso ou cidade. Você ouve, conversa e encontra quem já está onde você quer chegar.",
@@ -141,7 +141,7 @@ const pt = {
       {
         question: "Como me inscrevo?",
         answer:
-          "Pela página de inscrição. O Dia 1 tem vagas limitadas, e enviar a inscrição ainda não garante uma vaga: você recebe a confirmação ou o aviso de lista de espera por e-mail depois do resultado do hackathon (por volta de 21/01). Quem for aprovado no hackathon tem vaga garantida nos dois dias.",
+          "Pela página de inscrição. Enviar a inscrição não confirma sua participação no Dia 1. Vamos mandar a confirmação para o seu e-mail perto do fim das inscrições. Para o hackathon, existe um processo seletivo.",
       },
       {
         question: "Quanto custa?",
@@ -150,7 +150,7 @@ const pt = {
       {
         question: "Como funcionam os dois dias?",
         answer:
-          "O primeiro dia tem palestras, talks e stands de empresas. Qualquer pessoa pode enviar uma inscrição, mas as vagas são limitadas e só são confirmadas por e-mail depois do resultado do hackathon. O segundo é o hackathon, com pitches, judges e premiação.",
+          "O primeiro dia tem palestras, talks e stands de empresas. Enviar a inscrição não confirma sua participação no Dia 1. Vamos mandar a confirmação para o seu e-mail perto do fim das inscrições. O segundo é o hackathon, com pitches, judges e premiação.",
       },
       {
         question: "Vou ter apoio durante a competição?",
@@ -161,13 +161,13 @@ const pt = {
   cta: {
     eyebrow: "Inscrições abertas",
     heading: "Aceite o desafio.",
-    body: "Todos podem enviar uma inscrição para o dia 1, que tem vagas limitadas. O hackathon tem 100 vagas e processo seletivo.",
+    body: "Envie sua inscrição para o dia 1. O hackathon tem 100 vagas e processo seletivo.",
     button: "Inscreva-se",
   },
   apply: {
     metaTitle: "Inscrição",
     metaDescription:
-      "Envie sua inscrição para o Hack The Path: dia 1 com vagas limitadas, ou dia 1 & hackathon, com processo seletivo.",
+      "Envie sua inscrição para o Hack The Path: dia 1, ou dia 1 & hackathon, com processo seletivo.",
     back: "← Voltar",
     eyebrow: "Inscrições abertas",
     headingLine1: "Escolha",
@@ -178,8 +178,9 @@ const pt = {
         label: "Dia 1",
         date: "20 fev",
         title: "Dia aberto",
-        body: "Painéis, talks e stands de empresas. Vagas limitadas: enviar a inscrição ainda não garante sua vaga.",
-        tag: "Solicitar vaga no Dia 1",
+        body: "Painéis, talks e stands de empresas.",
+        note: "Enviar a inscrição não confirma sua participação no Dia 1.",
+        tag: "Inscrever-se no Dia 1",
       },
       hackathon: {
         label: "Dia 1 & Dia 2",
@@ -192,14 +193,14 @@ const pt = {
       day1: {
         metaTitle: "Inscrição no Dia 1",
         metaDescription:
-          "Envie sua inscrição para o dia aberto do Hack The Path, 20 de fevereiro de 2027. As vagas são limitadas e a confirmação é enviada por e-mail depois do resultado do hackathon.",
+          "Envie sua inscrição para o dia aberto do Hack The Path, 20 de fevereiro de 2027. Enviar a inscrição não confirma sua participação no Dia 1. Vamos mandar a confirmação para o seu e-mail perto do fim das inscrições.",
         eyebrow: "Dia 1 · 20 fev",
         headingLine1: "Dia",
         headingLine2: "aberto.",
         warning:
           "Esta inscrição é só para o Dia 1 do evento. Ela não inscreve você no hackathon (Dia 2), que tem inscrição própria e processo seletivo.",
         intro:
-          "Qualquer pessoa pode enviar uma inscrição para o Dia 1, mas isso ainda não garante sua vaga. O Dia 1 tem vagas limitadas. Quem for aprovado no hackathon tem vaga garantida. As demais vagas são confirmadas por ordem de inscrição, depois do resultado do hackathon (por volta de 21/01). Você vai receber um e-mail dizendo se sua vaga está confirmada ou se ficou na lista de espera.",
+          "Enviar a inscrição não confirma sua participação no Dia 1. Vamos mandar a confirmação para o seu e-mail perto do fim das inscrições.",
         optional: "(opcional)",
         fields: {
           name: "Nome completo",
@@ -232,17 +233,17 @@ const pt = {
         submitting: "Enviando...",
         success: {
           title: "Recebemos sua inscrição!",
-          body: "Isso ainda não garante sua vaga no Dia 1. O Dia 1 tem vagas limitadas. Quem for aprovado no hackathon tem vaga garantida. As demais vagas são confirmadas por ordem de inscrição, depois do resultado do hackathon (por volta de 21/01). Você vai receber um e-mail dizendo se sua vaga está confirmada ou se ficou na lista de espera.",
+          body: "Enviar a inscrição não confirma sua participação no Dia 1. Vamos mandar a confirmação para o seu e-mail perto do fim das inscrições.",
           back: "Voltar ao início",
         },
         duplicate: {
           title: "Já recebemos sua inscrição.",
-          body: "Já recebemos uma inscrição com esse e-mail, então não precisa enviar outra. Sua vaga ainda não está confirmada. O Dia 1 tem vagas limitadas. Quem for aprovado no hackathon tem vaga garantida. As demais vagas são confirmadas por ordem de inscrição, depois do resultado do hackathon (por volta de 21/01). Você vai receber um e-mail dizendo se sua vaga está confirmada ou se ficou na lista de espera.",
+          body: "Já recebemos uma inscrição com esse e-mail, não precisa enviar outra. Enviar a inscrição não confirma sua participação no Dia 1. Vamos mandar a confirmação para o seu e-mail perto do fim das inscrições.",
           back: "Voltar ao início",
         },
         closed: {
           title: "Inscrições encerradas.",
-          body: "As inscrições para o Dia 1 estão encerradas. Quem enviou uma inscrição vai receber um e-mail depois do resultado do hackathon (por volta de 21/01), dizendo se a vaga está confirmada ou se ficou na lista de espera.",
+          body: "As inscrições para o Dia 1 estão encerradas. Se você enviou uma inscrição, acompanhe seu e-mail para receber a confirmação da participação no Dia 1.",
           back: "Voltar ao início",
         },
         hackathonLink: "Quer participar do hackathon? Faça a inscrição da sua equipe.",
@@ -271,7 +272,7 @@ const pt = {
           body: "Avaliamos cada participante individualmente e a equipe como um todo.",
         },
       ],
-      note: "São 100 vagas no hackathon, então nem toda equipe entra. A inscrição no hackathon não envia automaticamente uma inscrição para o Dia 1. Quem for aprovado no hackathon tem vaga garantida no Dia 1. Para concorrer a uma das demais vagas do Dia 1, envie também a inscrição do Dia 1.",
+      note: "São 100 vagas no hackathon, então nem toda equipe entra. O dia aberto (Dia 1) tem um formulário de inscrição próprio. Enviar a inscrição não confirma sua participação no Dia 1.",
       formTitle: "Você é o líder?",
       formBody: "Comece por aqui. Você cria a equipe e cada integrante se inscreve pelo link que você vai receber.",
       leaderNameLabel: "Seu nome",
@@ -425,7 +426,7 @@ const pt = {
       },
       purpose: {
         title: "Finalidade do tratamento",
-        body: "Utilizamos o endereço de e-mail para enviar avisos sobre a abertura das inscrições do hackathon e, futuramente, para processar inscrições de equipes participantes. No Dia 1, usamos os dados da inscrição, que é um pedido de vaga, para organizar a ordem das inscrições e informar por e-mail se a vaga foi confirmada ou se a pessoa ficou na lista de espera. Somente se você marcar a opção separada e opcional da Fundação Estudar, compartilharemos com ela exclusivamente seu nome, e-mail, CPF, estado de nascimento, curso, faculdade, período e previsão de conclusão, para conhecer participantes, cadastrá-los no processo seletivo do programa Líderes Estudar e enviar comunicações relativas a esse processo seletivo. Recusar não afeta a inscrição.",
+        body: "Utilizamos o endereço de e-mail para enviar avisos sobre a abertura das inscrições do hackathon e, futuramente, para processar inscrições de equipes participantes. No Dia 1, usamos os dados da inscrição para processar seu pedido e entrar em contato por e-mail sobre sua participação. Somente se você marcar a opção separada e opcional da Fundação Estudar, compartilharemos com ela exclusivamente seu nome, e-mail, CPF, estado de nascimento, curso, faculdade, período e previsão de conclusão, para conhecer participantes, cadastrá-los no processo seletivo do programa Líderes Estudar e enviar comunicações relativas a esse processo seletivo. Recusar não afeta a inscrição.",
       },
       legalBasis: {
         title: "Base legal",
@@ -476,7 +477,7 @@ const en: Copy = {
       "A free hackathon for students, February 20–21, 2027, in Greater João Pessoa, Brazil. One day of talks and companies, one day of code. Register now.",
     ogAlt: "Hack The Path — The biggest hackathon in the history of Northeast Brazil",
     eventDescription:
-      "Two days of free, in-person events for students. On the 20th, talks and company booths, with limited spots. On the 21st, the hackathon, with selected participants, mentoring, pitches and prizes.",
+      "Two days of free, in-person events for students. On the 20th, talks and company booths. On the 21st, the hackathon, with selected participants, mentoring, pitches and prizes.",
     locationName: "Greater João Pessoa",
     privacyTitle: "Privacy policy",
     privacyDescription: "How {name} handles personal data from the waitlist and registrations.",
@@ -532,7 +533,7 @@ const en: Copy = {
       {
         number: "01",
         date: "Feb 20",
-        access: "Limited spots",
+        access: "Open day",
         title: "Panels, talks and company booths.",
         description:
           "Any student, from any major or city. You listen, talk, and meet people who are already where you want to get.",
@@ -602,7 +603,7 @@ const en: Copy = {
       {
         question: "How do I register?",
         answer:
-          "On the registration page. Day 1 has limited spots, and submitting a registration does not guarantee one yet: you will receive a confirmation or a waitlist notice by email after the hackathon result (around January 21). People approved for the hackathon have a guaranteed spot on both days.",
+          "On the registration page. Submitting your registration does not confirm your participation in Day 1. We will send the confirmation to your email near the end of registration. The hackathon has a selection process.",
       },
       {
         question: "How much does it cost?",
@@ -611,7 +612,7 @@ const en: Copy = {
       {
         question: "How do the two days work?",
         answer:
-          "The first day has talks and company booths. Anyone can submit a registration, but spots are limited and are only confirmed by email after the hackathon result. The second is the hackathon, with pitches, judges and prizes.",
+          "The first day has talks and company booths. Submitting your registration does not confirm your participation in Day 1. We will send the confirmation to your email near the end of registration. The second is the hackathon, with pitches, judges and prizes.",
       },
       {
         question: "Will I get support during the competition?",
@@ -622,13 +623,13 @@ const en: Copy = {
   cta: {
     eyebrow: "Registration open",
     heading: "Accept the challenge.",
-    body: "Anyone can submit a registration for day 1, which has limited spots. The hackathon has 100 spots and a selection process.",
+    body: "Submit your registration for day 1. The hackathon has 100 spots and a selection process.",
     button: "Register",
   },
   apply: {
     metaTitle: "Register",
     metaDescription:
-      "Submit your Hack The Path registration: day 1 with limited spots, or day 1 & the hackathon, with a selection process.",
+      "Submit your Hack The Path registration: day 1, or day 1 & the hackathon, with a selection process.",
     back: "← Back",
     eyebrow: "Registration open",
     headingLine1: "Choose",
@@ -639,8 +640,9 @@ const en: Copy = {
         label: "Day 1",
         date: "Feb 20",
         title: "Open day",
-        body: "Panels, talks and company booths. Limited spots: submitting a registration does not guarantee your spot.",
-        tag: "Request a Day 1 spot",
+        body: "Panels, talks and company booths.",
+        note: "Submitting your registration does not confirm your participation in Day 1.",
+        tag: "Register for Day 1",
       },
       hackathon: {
         label: "Day 1 & Day 2",
@@ -653,14 +655,14 @@ const en: Copy = {
       day1: {
         metaTitle: "Day 1 registration",
         metaDescription:
-          "Submit your registration for the Hack The Path open day, February 20, 2027. Spots are limited and confirmation is sent by email after the hackathon result.",
+          "Submit your registration for the Hack The Path open day, February 20, 2027. Submitting your registration does not confirm your participation in Day 1. We will send the confirmation to your email near the end of registration.",
         eyebrow: "Day 1 · Feb 20",
         headingLine1: "Open",
         headingLine2: "day.",
         warning:
           "This registration is only for Day 1 of the event. It does not register you for the hackathon (Day 2), which has its own application and selection process.",
         intro:
-          "Anyone can submit a Day 1 registration, but this does not guarantee your spot yet. Day 1 has limited spots. People approved for the hackathon have a guaranteed spot. The remaining spots are confirmed in order of registration, after the hackathon result (around January 21). You will receive an email telling you whether your spot is confirmed or whether you are on the waitlist.",
+          "Submitting your registration does not confirm your participation in Day 1. We will send the confirmation to your email near the end of registration.",
         optional: "(optional)",
         fields: {
           name: "Full name",
@@ -693,17 +695,17 @@ const en: Copy = {
         submitting: "Sending...",
         success: {
           title: "We received your registration!",
-          body: "This does not guarantee your Day 1 spot yet. Day 1 has limited spots. People approved for the hackathon have a guaranteed spot. The remaining spots are confirmed in order of registration, after the hackathon result (around January 21). You will receive an email telling you whether your spot is confirmed or whether you are on the waitlist.",
+          body: "Submitting your registration does not confirm your participation in Day 1. We will send the confirmation to your email near the end of registration.",
           back: "Back to home",
         },
         duplicate: {
           title: "We already received your registration.",
-          body: "We already received a registration with this email, so there is no need to send another. Your spot is not confirmed yet. Day 1 has limited spots. People approved for the hackathon have a guaranteed spot. The remaining spots are confirmed in order of registration, after the hackathon result (around January 21). You will receive an email telling you whether your spot is confirmed or whether you are on the waitlist.",
+          body: "We already received a registration with this email, so there is no need to send another. Submitting your registration does not confirm your participation in Day 1. We will send the confirmation to your email near the end of registration.",
           back: "Back to home",
         },
         closed: {
           title: "Registration closed.",
-          body: "Registration for Day 1 is closed. Anyone who submitted a registration will receive an email after the hackathon result (around January 21), saying whether their spot is confirmed or whether they are on the waitlist.",
+          body: "Registration for Day 1 is closed. If you submitted a registration, check your email for confirmation of your participation in Day 1.",
           back: "Back to home",
         },
         hackathonLink: "Want to join the hackathon? Apply with your team.",
@@ -732,7 +734,7 @@ const en: Copy = {
           body: "We assess each participant individually and the team as a whole.",
         },
       ],
-      note: "The hackathon has 100 spots, so not every team gets in. Applying for the hackathon does not automatically submit a Day 1 registration. People approved for the hackathon have a guaranteed Day 1 spot. To compete for one of the remaining Day 1 spots, also submit the Day 1 registration form.",
+      note: "The hackathon has 100 spots, so not every team gets in. The open day (Day 1) has its own registration form. Submitting your registration does not confirm your participation in Day 1.",
       formTitle: "Are you the leader?",
       formBody: "Start here. You create the team and each member applies through the link you'll get.",
       leaderNameLabel: "Your name",
@@ -886,7 +888,7 @@ const en: Copy = {
       },
       purpose: {
         title: "Purpose of processing",
-        body: "We use your email address to send updates about the opening of hackathon registration and, later, to process registrations from participating teams. For Day 1, we use the registration data, which is a request for a spot, to keep track of the registration order and to tell you by email whether your spot is confirmed or whether you are on the waitlist. Only if you select the separate, optional Fundação Estudar checkbox will we share exclusively your name, email, CPF, state of birth, major, university, current term and expected graduation date with it, to get to know participants, register them for the Líderes Estudar program selection process and send communications about that selection process. Declining does not affect your registration.",
+        body: "We use your email address to send updates about the opening of hackathon registration and, later, to process registrations from participating teams. For Day 1, we use the registration data to process your request and contact you by email about your participation. Only if you select the separate, optional Fundação Estudar checkbox will we share exclusively your name, email, CPF, state of birth, major, university, current term and expected graduation date with it, to get to know participants, register them for the Líderes Estudar program selection process and send communications about that selection process. Declining does not affect your registration.",
       },
       legalBasis: {
         title: "Legal basis",

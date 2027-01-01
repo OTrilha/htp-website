@@ -85,7 +85,7 @@ describe("Day 1 closing date", () => {
     expect(closed.status).toBe(410);
     expect(await closed.json()).toEqual({
       error: "closed",
-      message: "As inscrições para o Dia 1 estão encerradas. Quem enviou uma inscrição vai receber um e-mail depois do resultado do hackathon (por volta de 21/01), dizendo se a vaga está confirmada ou se ficou na lista de espera.",
+      message: "As inscrições para o Dia 1 estão encerradas. Se você enviou uma inscrição, acompanhe seu e-mail para receber a confirmação da participação no Dia 1.",
     });
 
     const english = await POST(request({ ...body, locale: "en" }));

@@ -13,7 +13,7 @@ export const scheduleDays: readonly ScheduleDay[] = [
   {
     number: "01",
     date: "20 fev",
-    access: "Vagas limitadas",
+    access: "Dia aberto",
     title: "Palestras, talks e stands de empresas.",
     description:
       "Qualquer estudante, de qualquer curso ou cidade. Você ouve, conversa e encontra quem já está onde você quer chegar.",

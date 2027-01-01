@@ -16,8 +16,8 @@ function closedResponse(locale: unknown) {
     {
       error: "closed",
       message: en
-        ? "Registration for Day 1 is closed. Anyone who submitted a registration will receive an email after the hackathon result (around January 21), saying whether their spot is confirmed or whether they are on the waitlist."
-        : "As inscrições para o Dia 1 estão encerradas. Quem enviou uma inscrição vai receber um e-mail depois do resultado do hackathon (por volta de 21/01), dizendo se a vaga está confirmada ou se ficou na lista de espera.",
+        ? "Registration for Day 1 is closed. If you submitted a registration, check your email for confirmation of your participation in Day 1."
+        : "As inscrições para o Dia 1 estão encerradas. Se você enviou uma inscrição, acompanhe seu e-mail para receber a confirmação da participação no Dia 1.",
     },
     { status: 410 },
   );
