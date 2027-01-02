@@ -344,6 +344,8 @@ const pt = {
       fields: {
         birthDate: "Data de nascimento",
         shirt: "Tamanho da camisa",
+        lengthRule: "Mínimo de {min} caracteres (obrigatório). Máximo de {max}: o que passar disso é cortado.",
+        lengthMissing: "Faltam {n} caracteres pro mínimo",
         achievementsTitle: "Suas duas maiores conquistas",
         achievementsIntro: "Quais foram as duas maiores conquistas da sua vida até aqui? Conquista não é só projeto. Pode ser passar num vestibular muito concorrido, conseguir o primeiro estágio, ganhar uma medalha numa olimpíada, aprender algo sozinho, criar alguma coisa do zero ou superar uma situação difícil. Vale qualquer área da vida, desde que tenha sido importante pra você.",
         achievement1: "Conquista 1",
@@ -534,6 +536,7 @@ const pt = {
     errors: {
       required: "Campo obrigatório.",
       too_long: "Texto longo demais.",
+      too_short: "Texto curto demais. Veja o mínimo de caracteres abaixo do campo.",
       invalid_email: "Informe um e-mail válido.",
       invalid_url: "Informe um link começando com https://.",
       invalid_youtube: "Use um link do YouTube.",
@@ -952,6 +955,8 @@ const en: Copy = {
       fields: {
         birthDate: "Date of birth",
         shirt: "T-shirt size",
+        lengthRule: "Minimum {min} characters (required). Maximum {max}: anything past that is cut.",
+        lengthMissing: "{n} characters to go to reach the minimum",
         achievementsTitle: "Your two biggest achievements",
         achievementsIntro: "What are the two biggest achievements of your life so far? An achievement isn't only a project. It can be getting into a highly competitive university, landing your first internship, winning a medal at an olympiad, teaching yourself something, building something from scratch or overcoming a hard situation. Any area of life counts, as long as it really mattered to you.",
         achievement1: "Achievement 1",
@@ -1142,6 +1147,7 @@ const en: Copy = {
     errors: {
       required: "This field is required.",
       too_long: "This is too long.",
+      too_short: "Too short. Check the minimum number of characters below the field.",
       invalid_email: "Enter a valid email address.",
       invalid_url: "Enter a link starting with https://.",
       invalid_youtube: "Use a YouTube link.",

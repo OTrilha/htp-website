@@ -46,6 +46,7 @@ import {
 } from "./fields";
 import { HackathonResend } from "./hackathon-resend";
 import { HighSchoolYear } from "./high-school-year";
+import { ANSWER_LIMITS } from "@/lib/register/hackathon-limits";
 
 type DoneState =
   | { kind: "created"; role: HackathonRole; teamCode?: string; leaderFirstName?: string }
@@ -73,6 +74,7 @@ function restoreFields(form: HTMLFormElement, fields: Record<string, string | un
         control.checked = control.value === value;
       } else {
         control.value = value;
+        if (control instanceof HTMLTextAreaElement) control.dispatchEvent(new Event("input", { bubbles: true }));
       }
     });
   }
@@ -910,7 +912,7 @@ export function HackathonForm({
               label={c.fields.achievement1}
               error={errors.achievement1 as never}
               textarea
-              maxLength={2000}
+              limits={{ ...ANSWER_LIMITS.achievement, rule: c.fields.lengthRule, missing: c.fields.lengthMissing }}
               required
             />
             <Field
@@ -918,7 +920,7 @@ export function HackathonForm({
               label={c.fields.achievement2}
               error={errors.achievement2 as never}
               textarea
-              maxLength={2000}
+              limits={{ ...ANSWER_LIMITS.achievement, rule: c.fields.lengthRule, missing: c.fields.lengthMissing }}
               required
             />
           </div>
@@ -934,7 +936,7 @@ export function HackathonForm({
               label={c.fields.topProject}
               error={errors.topProject as never}
               textarea
-              maxLength={2000}
+              limits={{ ...ANSWER_LIMITS.topProject, rule: c.fields.lengthRule, missing: c.fields.lengthMissing }}
               required
             />
             <Field

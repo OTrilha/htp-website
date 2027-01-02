@@ -33,9 +33,9 @@ function validPerson(overrides: Record<string, unknown> = {}) {
     github: "analima",
     linkedin: "linkedin.com/in/analima",
     website: "analima.dev",
-    achievement1: "Medalha na OBI.",
-    achievement2: "Liderei um projeto de extensão com 200 estudantes.",
-    topProject: "Plataforma de monitoria aberta para calouros de computação.",
+    achievement1: "Medalha na OBI. ".repeat(25),
+    achievement2: "Liderei um projeto de extensão com 200 estudantes. ".repeat(8),
+    topProject: "Plataforma de monitoria aberta para calouros de computação. ".repeat(8),
     topProjectLink: "https://github.com/analima/monitoria",
     consent: true,
     consentSponsors: false,
@@ -127,7 +127,17 @@ describe("Hackathon schema validation", () => {
       const base = { role: mode, videoUrl: "https://youtu.be/dQw4w9WgXcQ", teamCode: "HTP-ABCD" };
       expect(hackathonIssuesOf(validPerson({ ...base, achievement1: "" }))).toEqual({ achievement1: "required" });
       expect(hackathonIssuesOf(validPerson({ ...base, achievement2: "   " }))).toEqual({ achievement2: "required" });
+      expect(hackathonIssuesOf(validPerson({ ...base, achievement1: "curto" }))).toEqual({ achievement1: "too_short" });
+      expect(hackathonIssuesOf(validPerson({ ...base, topProject: "x".repeat(399) }))).toEqual({ topProject: "too_short" });
     }
+  });
+
+  it("cuts answers past the maximum instead of rejecting them", () => {
+    const parsed = hackathonSchema.parse(
+      validPerson({ role: "solo", achievement1: "a".repeat(1200), topProject: "p".repeat(1700) }),
+    );
+    expect(parsed.achievement1).toHaveLength(1000);
+    expect(parsed.topProject).toHaveLength(1500);
   });
 
   it("requires videoUrl for leader, teamCode for member, and neither for solo", () => {
@@ -421,7 +431,8 @@ describe("Hackathon CSV export", () => {
     for (const content of [withoutCpf.registrationsCsv, withoutCpf.solosCsv]) {
       expect(content).toContain(",achievement_1,achievement_2,top_project,");
       expect(content.split("\r\n")[0].split(",")).not.toContain("pitch");
-      expect(content).toContain(",Medalha na OBI.,Liderei um projeto de extensão com 200 estudantes.,");
+      expect(content).toContain(",Medalha na OBI. Medalha na OBI.");
+      expect(content).toContain("estudantes.,Plataforma de monitoria");
     }
     expect(withoutCpf.teamsCsv).toContain("2 de 4");
     expect(withoutCpf.teamsCsv).toContain("incompleta (< 3),sim");

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ANSWER_LIMITS } from "./hackathon-limits";
 
 import { hackathonExtraQuestion } from "@/content/hackathon";
 import { HONEYPOT_FIELD, ISSUE_CODES, LEVELS, SHIRTS } from "@/lib/register/schema";
@@ -66,6 +67,15 @@ export function isAllowedVideoUrl(raw: string): boolean {
 
 const text = (max: number) =>
   z.string({ error: "required" }).trim().min(1, { error: "required" }).max(max, { error: "too_long" });
+
+/** Required answer with a minimum; anything past max is cut instead of rejected. */
+const answer = ({ min, max }: { min: number; max: number }) =>
+  z
+    .string({ error: "required" })
+    .trim()
+    .min(1, { error: "required" })
+    .min(min, { error: "too_short" })
+    .transform((value) => value.slice(0, max).trim());
 
 const optionalText = (max: number) =>
   z
@@ -218,9 +228,9 @@ export const hackathonSchema = z
     website: optionalWebsite,
 
     // Selection questions
-    achievement1: text(2000),
-    achievement2: text(2000),
-    topProject: text(2000),
+    achievement1: answer(ANSWER_LIMITS.achievement),
+    achievement2: answer(ANSWER_LIMITS.achievement),
+    topProject: answer(ANSWER_LIMITS.topProject),
     topProjectLink: optionalWebsite,
     extraAnswer: optionalText(hackathonExtraQuestion.maxLength),
 
