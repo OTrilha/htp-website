@@ -433,7 +433,7 @@ export function Day1Form({
           {courseOptional ? null : (
             <>
               {level === "high_school" ? (
-                <HighSchoolYear error={errorText(errors.currentPeriod)} />
+                <HighSchoolYear error={errorText(errors.currentPeriod)} readSavedYear={() => { const d = readDay1Draft(); return d?.fields.level === "high_school" ? d.fields.currentPeriod : undefined; }} />
               ) : (
                 <Field
                   name="currentPeriod"
