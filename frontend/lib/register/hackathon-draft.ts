@@ -13,7 +13,7 @@ export const HACKATHON_DRAFT_FIELDS = [
   "name", "birthDate", "email", "phone", "city", "state", "birthState",
   "level", "institution", "course", "currentPeriod", "expectedGraduation",
   "shirt", "github", "linkedin", "website",
-  "pitch", "achievement1", "achievement2", "topProject", "topProjectRole", "topProjectLink", "extraAnswer",
+  "achievement1", "achievement2", "topProject", "topProjectRole", "topProjectLink", "extraAnswer",
 ] as const;
 
 export type HackathonDraft = {

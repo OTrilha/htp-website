@@ -24,7 +24,7 @@ Cada pessoa envia e salva sua inscrição de forma independente e imediata. Um e
 
 - Dados individuais: nome completo, data de nascimento, e-mail, telefone, cidade, estado (UF), CPF (validado, nunca logado), estado de nascimento (UF), nível de ensino, instituição, curso, período atual, previsão de conclusão (MM/AAAA), tamanho de camisa, GitHub, LinkedIn e site/portfólio (os 3 links opcionais).
 - Ensino médio: como no Dia 1, a instituição se chama "Escola", o curso não aparece e é gravado como null, e o período vira "Ano escolar" (1º ano, 2º ano ou 3º ano), na mesma coluna `current_period`. A previsão de conclusão do ensino médio usa MM/AAAA. A exportação mantém esses valores legíveis e deixa o curso vazio para o ensino médio.
-- Perguntas: pitch pessoal (meta de 250–300 palavras com contador ao vivo; validação no servidor com tolerância de 200 a 350 palavras), Conquista 1 e Conquista 2 (dois campos de texto separados e obrigatórios, salvos em `achievement_1` e `achievement_2`), projeto mais relevante (descrição, papel e link opcional).
+- Perguntas: Conquista 1 e Conquista 2 (dois campos de texto separados e obrigatórios, salvos em `achievement_1` e `achievement_2`), projeto mais relevante (descrição, papel e link opcional).
 - Hook opcional para 1 pergunta extra: `hackathonExtraQuestion` em `content/hackathon.ts`, desativado por padrão (`enabled: false`).
 - Consentimentos: política de privacidade (obrigatório), compartilhamento com patrocinadores (`CloudWalk, Tako e Valor Capital`, opcional, desmarcado) e consentimento separado da Fundação Estudar com o mesmo texto do Dia 1 (opcional, desmarcado). Envie à Fundação Estudar somente os dados de participantes aprovados com `consent_estudar = true`.
 

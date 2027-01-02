@@ -1,10 +1,6 @@
 import { z } from "zod";
 
-import {
-  HACKATHON_PITCH_MAX_WORDS,
-  HACKATHON_PITCH_MIN_WORDS,
-  hackathonExtraQuestion,
-} from "@/content/hackathon";
+import { hackathonExtraQuestion } from "@/content/hackathon";
 import { HONEYPOT_FIELD, ISSUE_CODES, LEVELS, SHIRTS } from "@/lib/register/schema";
 
 import { isValidCpf } from "./day1-cpf";
@@ -19,13 +15,6 @@ export const HACKATHON_STATUSES = ["pending", "approved", "waitlist", "declined"
 export type HackathonStatus = (typeof HACKATHON_STATUSES)[number];
 
 export { HONEYPOT_FIELD, LEVELS, LEVELS_WITH_OPTIONAL_COURSE, SHIRTS, UFS };
-
-/** Counts words separated by whitespace. */
-export function countWords(text: string): number {
-  const trimmed = text.trim();
-  if (!trimmed) return 0;
-  return trimmed.split(/\s+/).length;
-}
 
 function parseWebUrl(value: string): URL | null {
   if (/\s/.test(value)) return null;
@@ -200,20 +189,6 @@ const checkbox = z
   .optional()
   .transform((value) => value === true || value === "on" || value === "true");
 
-const pitch = z
-  .string({ error: "required" })
-  .trim()
-  .min(1, { error: "required" })
-  .max(4000, { error: "too_long" })
-  .superRefine((value, ctx) => {
-    const words = countWords(value);
-    if (words < HACKATHON_PITCH_MIN_WORDS) {
-      ctx.addIssue({ code: "custom", message: "pitch_too_short" });
-    } else if (words > HACKATHON_PITCH_MAX_WORDS) {
-      ctx.addIssue({ code: "custom", message: "pitch_too_long" });
-    }
-  });
-
 export const hackathonSchema = z
   .object({
     role: z.enum(HACKATHON_ROLES, { error: "required" }),
@@ -243,7 +218,6 @@ export const hackathonSchema = z
     website: optionalWebsite,
 
     // Selection questions
-    pitch,
     achievement1: text(2000),
     achievement2: text(2000),
     topProject: text(2000),
@@ -306,8 +280,6 @@ export const HACKATHON_ISSUE_CODES = [
   "invalid_date",
   "invalid_video_url",
   "invalid_team_code",
-  "pitch_too_short",
-  "pitch_too_long",
 ] as const;
 
 export type HackathonIssueCode = (typeof HACKATHON_ISSUE_CODES)[number];

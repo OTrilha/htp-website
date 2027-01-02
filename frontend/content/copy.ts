@@ -344,8 +344,6 @@ const pt = {
       fields: {
         birthDate: "Data de nascimento",
         shirt: "Tamanho da camisa",
-        pitch: "Pitch pessoal (250 a 300 palavras)",
-        pitchHint: "Conte quem você é, como chegou na tecnologia, sua trajetória e o que quer construir.",
         achievement1: "Conquista 1",
         achievement2: "Conquista 2",
         achievementsHint: "Conte o que foi e por que importou pra você.",
@@ -356,7 +354,6 @@ const pt = {
         topProjectLink: "Link do projeto ou evidência (opcional)",
         topProjectLinkPlaceholder: "https://...",
       },
-      wordCount: "{count} palavras (meta: 250–300)",
       submitLeader: "Criar equipe e enviar inscrição",
       submitMember: "Entrar na equipe e enviar inscrição",
       submitSolo: "Enviar inscrição individual",
@@ -953,8 +950,6 @@ const en: Copy = {
       fields: {
         birthDate: "Date of birth",
         shirt: "T-shirt size",
-        pitch: "Personal pitch (250–300 words)",
-        pitchHint: "Tell us who you are, how you got into tech, your journey and what you want to build.",
         achievement1: "Achievement 1",
         achievement2: "Achievement 2",
         achievementsHint: "Tell us what it was and why it mattered to you.",
@@ -965,7 +960,6 @@ const en: Copy = {
         topProjectLink: "Project link or evidence (optional)",
         topProjectLinkPlaceholder: "https://...",
       },
-      wordCount: "{count} words (target: 250–300)",
       submitLeader: "Create team and submit",
       submitMember: "Join team and submit",
       submitSolo: "Submit solo registration",

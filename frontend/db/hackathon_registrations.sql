@@ -38,7 +38,6 @@ create table if not exists hackathon_registrations (
   website                     text,
 
   -- Selection questions
-  pitch                       text        not null,
   achievement_1               text        not null,
   achievement_2               text        not null,
   top_project                 text        not null,

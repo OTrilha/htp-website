@@ -4,11 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { day1SupportWhatsAppUrl, formatDay1Recipients } from "@/content/day1";
-import {
-  HACKATHON_PITCH_MAX_WORDS,
-  HACKATHON_PITCH_MIN_WORDS,
-  hackathonExtraQuestion,
-} from "@/content/hackathon";
+import { hackathonExtraQuestion } from "@/content/hackathon";
 import { siteConfig } from "@/content/site";
 import { track as capture } from "@/lib/analytics/events";
 import { fill } from "@/lib/fill";
@@ -28,7 +24,6 @@ import {
 } from "@/lib/register/hackathon-draft";
 import type { HackathonTeamSummary } from "@/lib/register/hackathon-repository";
 import {
-  countWords,
   HACKATHON_ISSUE_CODES,
   hackathonIssuesOf,
   HONEYPOT_FIELD,
@@ -108,7 +103,6 @@ export function HackathonForm({
   const [formError, setFormError] = useState<ErrorBanner>(null);
   const [draftRestored, setDraftRestored] = useState(false);
   const [level, setLevel] = useState("");
-  const [pitchWords, setPitchWords] = useState(0);
   const [loading, setLoading] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState("");
   const [copiedCode, setCopiedCode] = useState(false);
@@ -141,7 +135,6 @@ export function HackathonForm({
       restoreFields(form, draft.fields);
       const timer = window.setTimeout(() => {
         if (draft.fields.level) setLevel(draft.fields.level);
-        if (draft.fields.pitch) setPitchWords(countWords(draft.fields.pitch));
         setDraftRestored(true);
       }, 0);
       return () => window.clearTimeout(timer);
@@ -242,7 +235,6 @@ export function HackathonForm({
       github: value("github"),
       linkedin: value("linkedin"),
       website: value("website"),
-      pitch: value("pitch"),
       achievement1: value("achievement1"),
       achievement2: value("achievement2"),
       topProject: value("topProject"),
@@ -611,7 +603,6 @@ export function HackathonForm({
   }
 
   // Step 2b: Individual form (Leader / Member with confirmed team / Solo)
-  const pitchInRange = pitchWords >= HACKATHON_PITCH_MIN_WORDS && pitchWords <= HACKATHON_PITCH_MAX_WORDS;
   const submitLabel =
     role === "leader" ? c.submitLeader : role === "member" ? c.submitMember : c.submitSolo;
 
@@ -908,39 +899,6 @@ export function HackathonForm({
         {/* Selection questions */}
         <section className="flex flex-col gap-5">
           <h2 className="m-0 text-lg font-bold text-white">{c.questionsSection}</h2>
-
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <label htmlFor="f-pitch" className="text-sm font-semibold text-white">
-                {c.fields.pitch}
-              </label>
-              <span
-                data-testid="pitch-word-count"
-                className={
-                  "text-xs font-semibold " +
-                  (pitchWords === 0
-                    ? "text-[#8a8a8a]"
-                    : pitchInRange
-                      ? "text-[#7ee787]"
-                      : "text-[#f2cc60]")
-                }
-              >
-                {fill(c.wordCount, { count: String(pitchWords) })}
-              </span>
-            </div>
-            <textarea
-              id="f-pitch"
-              name="pitch"
-              rows={7}
-              aria-invalid={Boolean(errors.pitch)}
-              className={inputClass + " resize-y"}
-              required
-              onChange={(event) => setPitchWords(countWords(event.target.value))}
-            />
-            <p className={"m-0 text-sm " + (errors.pitch ? "text-[#ff6b7a]" : "text-[#8a8a8a]")}>
-              {errors.pitch ? errorText(errors.pitch) : c.fields.pitchHint}
-            </p>
-          </div>
 
           <Field
             name="achievement1"

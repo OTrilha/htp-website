@@ -5,14 +5,6 @@
 export const HACKATHON_MIN_TEAM_SIZE = 3;
 export const HACKATHON_MAX_TEAM_SIZE = 4;
 
-/** Displayed target range for the personal pitch. */
-export const HACKATHON_PITCH_TARGET_MIN = 250;
-export const HACKATHON_PITCH_TARGET_MAX = 300;
-
-/** Server-side validation range (with tolerance around 250–300 words). */
-export const HACKATHON_PITCH_MIN_WORDS = 200;
-export const HACKATHON_PITCH_MAX_WORDS = 350;
-
 // v2: shorter Estudar consent, shared only if selected.
 export const HACKATHON_CONSENT_VERSION = "v2";
 

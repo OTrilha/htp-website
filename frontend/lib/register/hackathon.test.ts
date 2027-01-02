@@ -13,12 +13,8 @@ import { buildHackathonCsvs } from "./hackathon-export";
 import { buildHackathonFallbackEmail, parseHackathonFallbackRecords, type HackathonFallbackRecord } from "./hackathon-fallback";
 import { createMemoryHackathonRepository } from "./hackathon-repository";
 import { clearHackathonResendIpBuckets } from "./hackathon-resend";
-import { countWords, hackathonIssuesOf, hackathonSchema, isAllowedVideoUrl } from "./hackathon-schema";
+import { hackathonIssuesOf, hackathonSchema, isAllowedVideoUrl } from "./hackathon-schema";
 import { registerHackathon } from "./hackathon-service";
-
-function makePitch(words: number): string {
-  return Array.from({ length: words }, (_, i) => "palavra" + (i + 1)).join(" ");
-}
 
 function validPerson(overrides: Record<string, unknown> = {}) {
   return {
@@ -37,7 +33,6 @@ function validPerson(overrides: Record<string, unknown> = {}) {
     github: "analima",
     linkedin: "linkedin.com/in/analima",
     website: "analima.dev",
-    pitch: makePitch(260),
     achievement1: "Medalha na OBI.",
     achievement2: "Liderei um projeto de extensão com 200 estudantes.",
     topProject: "Plataforma de monitoria aberta para calouros de computação.",
@@ -81,13 +76,12 @@ describe("Hackathon team code generation", () => {
 });
 
 describe("Hackathon schema validation", () => {
-  it("validates pitch word count with tolerance (200..350 words)", () => {
-    expect(countWords("um dois   três\nquatro")).toBe(4);
-    expect(hackathonIssuesOf(validPerson({ pitch: makePitch(199) }))?.pitch).toBe("pitch_too_short");
-    expect(hackathonIssuesOf(validPerson({ pitch: makePitch(200) }))).toBeNull();
-    expect(hackathonIssuesOf(validPerson({ pitch: makePitch(275) }))).toBeNull();
-    expect(hackathonIssuesOf(validPerson({ pitch: makePitch(350) }))).toBeNull();
-    expect(hackathonIssuesOf(validPerson({ pitch: makePitch(351) }))?.pitch).toBe("pitch_too_long");
+  it("accepts registrations without a personal pitch and discards a legacy pitch", () => {
+    for (const mode of ["leader", "member", "solo"]) {
+      const data = validPerson({ role: mode, videoUrl: "https://youtu.be/dQw4w9WgXcQ", teamCode: "HTP-ABCD" });
+      expect(hackathonIssuesOf(data)).toBeNull();
+      expect(hackathonSchema.parse({ ...data, pitch: "Texto antigo" })).not.toHaveProperty("pitch");
+    }
   });
 
   it("accepts only supported YouTube video URLs and stores the canonical URL", () => {
@@ -426,7 +420,8 @@ describe("Hackathon CSV export", () => {
     expect(withoutCpf.teamsCsv.split("\r\n")[0]).not.toMatch(/(^|,)name(,|$)/);
     expect(withoutCpf.registrationsCsv).not.toContain("team_name");
     for (const content of [withoutCpf.registrationsCsv, withoutCpf.solosCsv]) {
-      expect(content).toContain(",pitch,achievement_1,achievement_2,top_project,");
+      expect(content).toContain(",achievement_1,achievement_2,top_project,");
+      expect(content.split("\r\n")[0].split(",")).not.toContain("pitch");
       expect(content).toContain(",Medalha na OBI.,Liderei um projeto de extensão com 200 estudantes.,");
     }
     expect(withoutCpf.teamsCsv).toContain("2 de 4");
