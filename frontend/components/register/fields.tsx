@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import { useCopy } from "@/lib/i18n/context";
 import type { IssueCode } from "@/lib/register/schema";
@@ -21,7 +22,10 @@ type FieldProps = {
   label: string;
   error?: IssueCode;
   hint?: string;
+  errorMessage?: string;
   textarea?: boolean;
+  /** Shows a live character counter with this rule text; the textarea stops at max. */
+  limits?: { min: number; max: number; rule: string; missing: string };
 } & React.InputHTMLAttributes<HTMLInputElement> &
   React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 
@@ -30,10 +34,13 @@ export function Field({
   label,
   error,
   hint,
+  errorMessage,
   textarea,
+  limits,
   ...props
 }: FieldProps) {
   const { t } = useCopy();
+  const [count, setCount] = useState(0);
   const id = `f-${name}`;
   const shared = {
     id,
@@ -49,15 +56,40 @@ export function Field({
         {label}
       </label>
       {textarea ? (
-        <textarea rows={5} {...shared} {...props} />
+        <textarea
+          rows={limits ? 7 : 5}
+          {...shared}
+          {...props}
+          {...(limits
+            ? {
+                maxLength: limits.max,
+                onInput: (event: React.FormEvent<HTMLTextAreaElement>) => setCount(event.currentTarget.value.length),
+              }
+            : {})}
+        />
       ) : (
         <input {...shared} {...props} />
       )}
+      {limits ? (
+        <div className="flex items-start justify-between gap-4 text-sm text-[#8a8a8a]">
+          <span className="flex flex-col gap-1">
+            <span className="font-semibold text-white/80">
+              {limits.rule.replace("{min}", String(limits.min)).replace("{max}", String(limits.max))}
+            </span>
+            {count < limits.min ? (
+              <span className="text-[#f5b942]">{limits.missing.replace("{n}", String(limits.min - count))}</span>
+            ) : null}
+          </span>
+          <span data-testid={`${name}-counter`} className="shrink-0 tabular-nums">
+            {count}/{limits.max}
+          </span>
+        </div>
+      ) : null}
       <p
         id={`${id}-msg`}
         className={`m-0 text-sm ${error ? "text-[#ff6b7a]" : "text-[#8a8a8a]"}`}
       >
-        {error ? t.apply.errors[error] : hint}
+        {error ? (errorMessage ?? t.apply.errors[error]) : hint}
       </p>
     </div>
   );
