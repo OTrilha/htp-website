@@ -899,6 +899,7 @@ export function HackathonForm({
         {/* Selection questions */}
         <section className="flex flex-col gap-5">
           <h2 className="m-0 text-lg font-bold text-white">{c.questionsSection}</h2>
+          <p className="m-0 text-sm leading-relaxed text-white/70">{c.fields.achievementsIntro}</p>
 
           <Field
             name="achievement1"
