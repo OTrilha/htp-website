@@ -898,47 +898,53 @@ export function HackathonForm({
         {/* Selection questions */}
         <section className="flex flex-col gap-5">
           <h2 className="m-0 text-lg font-bold text-white">{c.questionsSection}</h2>
-          <p className="m-0 text-sm leading-relaxed text-white/70">{c.fields.achievementsIntro}</p>
 
-          <Field
-            name="achievement1"
-            label={c.fields.achievement1}
-            hint={c.fields.achievementsHint}
-            error={errors.achievement1 as never}
-            textarea
-            maxLength={2000}
-            required
-          />
+          <div className="flex flex-col gap-5 rounded-2xl border border-white/10 p-5 sm:p-6">
+            <div className="flex flex-col gap-2">
+              <h3 className="m-0 text-base font-bold text-white">{c.fields.achievementsTitle}</h3>
+              <p className="m-0 text-sm leading-relaxed text-white/70">{c.fields.achievementsIntro}</p>
+              <p className="m-0 text-sm leading-relaxed text-white/70">{c.fields.achievementsHint}</p>
+            </div>
+            <Field
+              name="achievement1"
+              label={c.fields.achievement1}
+              error={errors.achievement1 as never}
+              textarea
+              maxLength={2000}
+              required
+            />
+            <Field
+              name="achievement2"
+              label={c.fields.achievement2}
+              error={errors.achievement2 as never}
+              textarea
+              maxLength={2000}
+              required
+            />
+          </div>
 
-          <Field
-            name="achievement2"
-            label={c.fields.achievement2}
-            hint={c.fields.achievementsHint}
-            error={errors.achievement2 as never}
-            textarea
-            maxLength={2000}
-            required
-          />
-
-          <p className="m-0 mt-2 text-sm leading-relaxed text-white/70">{c.fields.topProjectIntro}</p>
-
-          <Field
-            name="topProject"
-            label={c.fields.topProject}
-            hint={c.fields.topProjectHint}
-            error={errors.topProject as never}
-            textarea
-            maxLength={2000}
-            required
-          />
-
-          <Field
-            name="topProjectLink"
-            label={c.fields.topProjectLink}
-            placeholder={c.fields.topProjectLinkPlaceholder}
-            error={errors.topProjectLink as never}
-            maxLength={300}
-          />
+          <div className="flex flex-col gap-5 rounded-2xl border border-white/10 p-5 sm:p-6">
+            <div className="flex flex-col gap-2">
+              <h3 className="m-0 text-base font-bold text-white">{c.fields.topProjectTitle}</h3>
+              <p className="m-0 text-sm leading-relaxed text-white/70">{c.fields.topProjectIntro}</p>
+              <p className="m-0 text-sm leading-relaxed text-white/70">{c.fields.topProjectHint}</p>
+            </div>
+            <Field
+              name="topProject"
+              label={c.fields.topProject}
+              error={errors.topProject as never}
+              textarea
+              maxLength={2000}
+              required
+            />
+            <Field
+              name="topProjectLink"
+              label={c.fields.topProjectLink}
+              placeholder={c.fields.topProjectLinkPlaceholder}
+              error={errors.topProjectLink as never}
+              maxLength={300}
+            />
+          </div>
 
           {hackathonExtraQuestion.enabled ? (
             <Field
