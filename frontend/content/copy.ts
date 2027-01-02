@@ -431,6 +431,7 @@ const pt = {
     errors: {
       required: "Campo obrigatório.",
       too_long: "Texto longo demais.",
+      too_short: "Texto curto demais. Veja o mínimo de caracteres abaixo do campo.",
       invalid_email: "Informe um e-mail válido.",
       invalid_url: "Informe um link começando com https://.",
       invalid_youtube: "Use um link do YouTube.",
@@ -936,6 +937,7 @@ const en: Copy = {
     errors: {
       required: "This field is required.",
       too_long: "This is too long.",
+      too_short: "Too short. Check the minimum number of characters below the field.",
       invalid_email: "Enter a valid email address.",
       invalid_url: "Enter a link starting with https://.",
       invalid_youtube: "Use a YouTube link.",
