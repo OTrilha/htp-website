@@ -91,6 +91,27 @@ describe("Day 1 education fields and links", () => {
     }
   });
 
+  it("accepts high school students without a course and requires a school year", () => {
+    for (const currentPeriod of ["1º ano", "2º ano", "3º ano"]) {
+      const parsed = day1Schema.parse({
+        ...body, level: "high_school", institution: "Escola Exemplo", course: undefined, currentPeriod, expectedGraduation: "12/2027",
+      });
+      expect(parsed).toMatchObject({ institution: "Escola Exemplo", currentPeriod, expectedGraduation: "2027-12" });
+      expect(parsed.course).toBeUndefined();
+    }
+    expect(day1Schema.parse({ ...body, level: "high_school", course: "Curso antigo", currentPeriod: "2º ano" }).course).toBeUndefined();
+    expect(day1IssuesOf({ ...body, level: "high_school", course: "", currentPeriod: "5" })).toEqual({ currentPeriod: "invalid" });
+    expect(day1IssuesOf({ ...body, level: "high_school", currentPeriod: "1º ano", expectedGraduation: "2027" })).toEqual({
+      expectedGraduation: "invalid_month",
+    });
+    for (const level of ["technical", "undergrad", "graduate"]) {
+      expect(day1IssuesOf({ ...body, level, course: "", currentPeriod: "5º período" })).toEqual({ course: "required" });
+      expect(day1Schema.parse({ ...body, level, currentPeriod: "5º período" })).toMatchObject({
+        course: "Computação", currentPeriod: "5º período",
+      });
+    }
+  });
+
   it("does not require or keep student fields for graduates", () => {
     const parsed = day1Schema.parse({ ...body, level: "graduated", currentPeriod: "", expectedGraduation: "" });
     expect(parsed.currentPeriod).toBeUndefined();
@@ -123,6 +144,12 @@ describe("Day 1 education fields and links", () => {
     expect(parsed.consentEstudar).toBe(false);
     expect(day1Schema.parse({ ...body, consentEstudar: true }).consentSponsors).toBe(false);
     expect(day1DataRecipients).not.toContain("Fundação Estudar");
+    expect(copy.pt.apply.day1.estudarConsent).toBe("Se eu for selecionado, aceito compartilhar meu nome, e-mail, CPF, estado de nascimento, curso, faculdade, período e previsão de conclusão com a Fundação Estudar, para o processo seletivo do Líderes Estudar. Os dados ficam com a Estudar por até 24 meses. Opcional.");
+    expect(copy.en.apply.day1.estudarConsent).toBe("If I am selected, I agree to share my name, email, CPF, state of birth, major, university, current term and expected graduation date with Fundação Estudar, for the Líderes Estudar selection process. Estudar will keep the data for up to 24 months. Optional.");
+    expect(copy.pt.privacy.sections.purpose.body).toContain("Somente se você for selecionado e tiver marcado a opção separada e opcional da Fundação Estudar");
+    expect(copy.en.privacy.sections.purpose.body).toContain("Only if you are selected and have selected the separate, optional Fundação Estudar checkbox");
+    expect(copy.pt.privacy.sections.retention.body).toContain("apenas os dados dos participantes selecionados que deram consentimento");
+
     for (const term of ["nome", "e-mail", "CPF", "estado de nascimento", "curso", "faculdade", "período", "previsão de conclusão", "Líderes Estudar", "24 meses"]) {
       expect(copy.pt.apply.day1.estudarConsent).toContain(term);
       expect(copy.pt.privacy.sections.purpose.body + copy.pt.privacy.sections.retention.body).toContain(term);
@@ -190,6 +217,28 @@ describe("Day 1 new fields persistence", () => {
       consent_estudar: true,
       consent_estudar_at: expect.any(String),
     });
+  });
+
+  it("stores a high school student with a null course and the school year", async () => {
+    vi.stubEnv("NEXT_PUBLIC_REGISTER_MOCK", "0");
+    vi.stubEnv("DATABASE_URL", "postgres://test");
+    const response = await POST(request({
+      ...body, level: "high_school", institution: "Escola Exemplo", course: "Rascunho antigo",
+      currentPeriod: "3º ano", expectedGraduation: "12/2027",
+    }));
+    expect(response.status).toBe(201);
+    const query = mocks.queries[0];
+    const columns = /insert into day1_registrations \(([\s\S]*?)\)/.exec(query.sql)![1].split(",").map((c) => c.trim());
+    const saved = Object.fromEntries(columns.map((c, i) => [c, query.values[i]]));
+    expect(saved).toMatchObject({
+      education_level: "high_school", institution: "Escola Exemplo", course: null,
+      current_period: "3º ano", expected_graduation: "2027-12",
+    });
+
+    mocks.queries.length = 0;
+    const invalid = await POST(request({ ...body, level: "high_school", currentPeriod: "5º período" }));
+    expect(invalid.status).toBe(400);
+    expect(mocks.queries).toHaveLength(0);
   });
 
   it("rejects invalid CPF without saving it", async () => {

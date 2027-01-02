@@ -15,9 +15,9 @@ A inscrição do dia aberto (Dia 1, 20/02/2027) sai do Luma e passa a ser feita 
 
 O formulário tem um checkbox opcional, desmarcado, para compartilhar dados com os patrocinadores para recrutamento. O texto cita nominalmente as organizações definidas em content/day1.ts: CloudWalk, Tako e Valor Capital. A política de privacidade usa a mesma lista.
 
-Um segundo checkbox, separado, opcional e desmarcado, autoriza o compartilhamento com a Fundação Estudar, gravado em consent_estudar e consent_estudar_at. Ao exportar dados para a Fundação Estudar, envie somente as linhas com consent_estudar = true e somente estes campos: nome completo, e-mail, CPF, estado de nascimento, curso, instituição, período e previsão de conclusão. A finalidade e a retenção seguem as cláusulas 8.8 e 8.13 do contrato assinado.
+Um segundo checkbox, separado, opcional e desmarcado, autoriza o compartilhamento com a Fundação Estudar, gravado em consent_estudar e consent_estudar_at. Ao exportar dados para a Fundação Estudar, envie somente os participantes selecionados (status = 'approved') com consent_estudar = true e somente estes campos: nome completo, e-mail, CPF, estado de nascimento, curso, instituição, período e previsão de conclusão. A finalidade e a retenção seguem as cláusulas 8.8 e 8.13 do contrato assinado.
 
-Ao alterar os destinatários ou os textos de consentimento, atualize também day1ConsentVersion em content/privacy.ts (a versão atual é v3).
+Ao alterar os destinatários ou os textos de consentimento, atualize também day1ConsentVersion em content/privacy.ts (a versão atual é v4).
 
 ## Encerramento
 
@@ -32,6 +32,10 @@ Uma configuração inválida faz a página e a API falharem, em vez de deixar as
 O e-mail é guardado em minúsculas e é único, então serve para cruzar com as inscrições do hackathon.
 
 ## Dados
+
+### Ensino médio
+Quando o nível de ensino é ensino médio, o campo de curso não aparece e `course` é gravado como null. A instituição se chama "Escola". `current_period` guarda o ano escolar ("1º ano", "2º ano" ou "3º ano"), e `expected_graduation` guarda a previsão de conclusão do ensino médio, no mesmo formato MM/AAAA. Os outros níveis não mudam. As mesmas colunas são reutilizadas, sem alteração na estrutura do banco.
+
 
 Tabela day1_registrations, em db/day1_registrations.sql, no mesmo Neon da waitlist (DATABASE_URL). Aplique o arquivo antes de abrir as inscrições. Ele também adiciona as colunas novas com ALTER TABLE ... ADD COLUMN IF NOT EXISTS, caso uma versão anterior da tabela já exista. Nada foi aplicado ainda.
 
