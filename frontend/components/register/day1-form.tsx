@@ -3,12 +3,19 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { track as capture, waitlistFailureReason } from "@/lib/analytics/events";
-import { formatDay1Recipients } from "@/content/day1";
+import { track as capture } from "@/lib/analytics/events";
+import { day1SupportWhatsAppUrl, formatDay1Recipients } from "@/content/day1";
 import { fill } from "@/lib/fill";
 import { useCopy } from "@/lib/i18n/context";
 import { maskCpf, maskMonthYear } from "@/lib/register/day1-cpf";
 import { Day1ApiError, submitDay1 } from "@/lib/register/day1-client";
+import {
+  clearDay1Draft,
+  DAY1_DRAFT_FIELDS,
+  newSubmissionId,
+  readDay1Draft,
+  writeDay1Draft,
+} from "@/lib/register/day1-draft";
 import {
   DAY1_ISSUE_CODES,
   day1IssuesOf,
@@ -24,14 +31,36 @@ import { HighSchoolYear } from "./high-school-year";
 import {
   Choice,
   Field,
-  FormError,
   Honeypot,
   focusFirstError,
   inputClass,
   primaryButton,
 } from "./fields";
 
-type Done = "created" | "duplicate" | "closed";
+type Done = "created" | "duplicate" | "closed" | "fallback";
+
+type FormErrorState = { message: string; requestId?: string; whatsapp: boolean } | null;
+
+function readFields(form: HTMLFormElement) {
+  const data = new FormData(form);
+  const values: Record<string, string> = {};
+  for (const key of DAY1_DRAFT_FIELDS) values[key] = String(data.get(key) ?? "");
+  return values;
+}
+
+function restoreFields(form: HTMLFormElement, fields: Record<string, string | undefined>) {
+  for (const [key, value] of Object.entries(fields)) {
+    if (!value) continue;
+    const controls = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[name="${key}"]`);
+    controls.forEach((control) => {
+      if (control instanceof HTMLInputElement && (control.type === "radio" || control.type === "checkbox")) {
+        control.checked = control.value === value;
+      } else {
+        control.value = value;
+      }
+    });
+  }
+}
 
 /** Day 1 (open day) registration, in the site instead of Luma. */
 export function Day1Form({
@@ -46,7 +75,12 @@ export function Day1Form({
   const c = t.apply.day1;
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Record<string, Day1IssueCode>>({});
-  const [formError, setFormError] = useState("");
+  const [formError, setFormError] = useState<FormErrorState>(null);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const submissionIdRef = useRef<string>("");
+  const submittingRef = useRef(false);
+  const startedRef = useRef(false);
+  const [fallbackRequestId, setFallbackRequestId] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
   const [level, setLevel] = useState("");
   const [submittedEmail, setSubmittedEmail] = useState("");
@@ -63,6 +97,39 @@ export function Day1Form({
       return () => window.clearTimeout(timer);
     }
   }, [closesAt]);
+
+  // Funnel: the page was opened.
+  useEffect(() => {
+    capture("day1_form_viewed", {});
+  }, []);
+
+  // Restore a saved draft (never the CPF) and keep the same submission id.
+  useEffect(() => {
+    const draft = readDay1Draft();
+    submissionIdRef.current = draft?.submissionId ?? newSubmissionId();
+    const form = formRef.current;
+    if (draft && form && Object.keys(draft.fields).length > 0) {
+      restoreFields(form, draft.fields);
+      // Defer state updates so they do not cascade inside the effect.
+      const timer = window.setTimeout(() => {
+        if (draft.fields.level) setLevel(draft.fields.level);
+        setDraftRestored(true);
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
+
+  const saveDraft = () => {
+    if (!formRef.current) return;
+    if (!submissionIdRef.current) submissionIdRef.current = newSubmissionId();
+    writeDay1Draft(submissionIdRef.current, readFields(formRef.current));
+  };
+
+  const markStarted = () => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    capture("day1_form_started", {});
+  };
 
   const courseOptional = LEVELS_WITH_OPTIONAL_COURSE.includes(level as (typeof LEVELS)[number]);
   const errorText = (code: Day1IssueCode | undefined) =>
@@ -102,20 +169,42 @@ export function Day1Form({
 
     const issues = day1IssuesOf(body);
     setErrors(issues ?? {});
-    setFormError("");
+    setFormError(null);
     if (issues) return focusFirstError(formRef.current, issues as Record<string, never>);
 
+    if (submittingRef.current) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setFormError({ message: c.errors.offline, whatsapp: false });
+      capture("day1_submit_error", { code: "offline" });
+      return;
+    }
+
+    if (!submissionIdRef.current) submissionIdRef.current = newSubmissionId();
+    submittingRef.current = true;
     setLoading(true);
+    capture("day1_submit_attempt", {});
     try {
-      const { duplicate } = await submitDay1(body as Parameters<typeof submitDay1>[0]);
-      capture(duplicate ? "registration_day1_duplicate" : "registration_day1_submitted", {});
+      const result = await submitDay1({
+        ...(body as Parameters<typeof submitDay1>[0]),
+        submissionId: submissionIdRef.current,
+      });
+      capture(
+        result.fallback ? "day1_submit_fallback" : result.duplicate ? "day1_submit_duplicate" : "day1_submit_success",
+        {},
+      );
+      if (!result.fallback) {
+        capture(result.duplicate ? "registration_day1_duplicate" : "registration_day1_submitted", {});
+      }
+      clearDay1Draft();
+      setFallbackRequestId(result.requestId);
       setSubmittedEmail(body.email.trim());
-      setDone(duplicate ? "duplicate" : "created");
+      setDone(result.fallback ? "fallback" : result.duplicate ? "duplicate" : "created");
     } catch (error) {
       const status = error instanceof Day1ApiError ? error.status : undefined;
       if (error instanceof Day1ApiError && error.closed) {
         setDone("closed");
         setLoading(false);
+        submittingRef.current = false;
         return;
       }
       if (error instanceof Day1ApiError && error.issues) {
@@ -128,10 +217,19 @@ export function Day1Form({
         setErrors(serverIssues);
         focusFirstError(formRef.current, serverIssues as Record<string, never>);
       } else {
-        setFormError(t.apply.errors.generic);
+        const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+        setFormError({
+          message: offline ? c.errors.offline : c.errors.failed,
+          requestId: error instanceof Day1ApiError ? error.requestId : undefined,
+          whatsapp: !offline,
+        });
       }
-      capture("registration_failed", { step: "day1", reason: waitlistFailureReason(status) });
+      const code =
+        status === undefined ? "network" : error instanceof Day1ApiError && error.issues ? "validation" : "http_" + status;
+      capture("day1_submit_error", { code });
+      capture("registration_failed", { step: "day1", reason: status === undefined ? "network" : status >= 500 ? "server" : "validation" });
       setLoading(false);
+      submittingRef.current = false;
     }
   };
 
@@ -152,8 +250,8 @@ export function Day1Form({
   );
 
   if (done) {
-    const message = c[done === "created" ? "success" : done];
-    const registered = done === "created" || done === "duplicate";
+    const message = done === "fallback" ? { ...c.fallback, back: c.success.back } : c[done === "created" ? "success" : done];
+    const registered = done === "created" || done === "duplicate" || done === "fallback";
     return (
       <>
         {header(false)}
@@ -165,6 +263,11 @@ export function Day1Form({
             {message.title}
           </p>
           <p className="m-0 max-w-[560px] text-lg leading-relaxed text-[#aaa]">{message.body}</p>
+          {done === "fallback" && fallbackRequestId ? (
+            <p className="m-0 text-sm text-[#8a8a8a]">
+              {c.errors.code} <span className="font-mono text-[#ccc]">{fallbackRequestId}</span>
+            </p>
+          ) : null}
           {registered ? null : (
             <Link href="/" className={primaryButton}>
               {message.back}
@@ -197,7 +300,25 @@ export function Day1Form({
   return (
     <>
       {header(true)}
-      <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <form
+        ref={formRef}
+        noValidate
+        onSubmit={handleSubmit}
+        onInput={() => {
+          markStarted();
+          saveDraft();
+        }}
+        onChange={() => {
+          markStarted();
+          saveDraft();
+        }}
+        className="flex flex-col gap-6"
+      >
+        {draftRestored ? (
+          <p role="status" className="m-0 text-sm text-[#8a8a8a]">
+            {c.errors.draftRestored}
+          </p>
+        ) : null}
         <Honeypot name={HONEYPOT_FIELD} />
 
         <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -312,7 +433,7 @@ export function Day1Form({
           {courseOptional ? null : (
             <>
               {level === "high_school" ? (
-                <HighSchoolYear error={errorText(errors.currentPeriod)} />
+                <HighSchoolYear error={errorText(errors.currentPeriod)} readSavedYear={() => { const d = readDay1Draft(); return d?.fields.level === "high_school" ? d.fields.currentPeriod : undefined; }} />
               ) : (
                 <Field
                   name="currentPeriod"
@@ -412,7 +533,26 @@ export function Day1Form({
           </label>
         </div>
 
-        <FormError message={formError} />
+        {formError ? (
+          <div role="alert" className="flex flex-col items-start gap-2 text-[15px] font-medium text-[#ff6b7a]">
+            <p className="m-0">{formError.message}</p>
+            {formError.requestId ? (
+              <p className="m-0 text-sm font-normal text-[#aaa]">
+                {c.errors.code} <span className="font-mono text-[#ccc]">{formError.requestId}</span>
+              </p>
+            ) : null}
+            {formError.whatsapp ? (
+              <a
+                href={day1SupportWhatsAppUrl(c.errors.whatsappText + (formError.requestId ? " Código: " + formError.requestId : ""))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-semibold text-white underline decoration-htp-blue underline-offset-4"
+              >
+                {c.errors.whatsapp}
+              </a>
+            ) : null}
+          </div>
+        ) : null}
 
         <button type="submit" disabled={loading} className={primaryButton}>
           {loading ? c.submitting : c.submit}

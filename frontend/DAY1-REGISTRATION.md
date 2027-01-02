@@ -141,3 +141,85 @@ npm run typecheck
 npm test
 npm run build
 ~~~
+
+## Observabilidade e tratamento de erros
+
+Cada requisição de inscrição ou reenvio recebe um `requestId`, devolvido no cabeçalho `x-request-id` e no corpo da resposta. Quando algo falha, a pessoa vê "Código do erro: …" e o link do WhatsApp de suporte já leva esse código. Um `x-request-id` recebido só é reaproveitado se tiver de 8 a 64 caracteres seguros.
+
+Os logs são uma linha JSON por evento, com `time`, `level`, `event`, `requestId`, `route`, `durationMs`, `errorClass`, `errorCode` e `message`. Eventos principais:
+
+- `registration.attempt`, `registration.validated`, `registration.validation_failed`, `registration.invalid_json`
+- `registration.db_insert_ok`, `registration.idempotent_replay`, `registration.duplicate`, `registration.db_retry`, `registration.db_error` (com a classe e o código do erro)
+- `registration.email_sent`, `registration.email_failed`, `registration.email_skipped`
+- `registration.fallback_saved`, `registration.fallback_failed`, `registration.fallback_response`, `registration.failed`
+- `resend.rate_limited` (limite por e-mail ou por IP no reenvio)
+- `registration.closed`, `registration.honeypot`
+- `resend.requested`, `resend.accepted`, `resend.sent`, `resend.not_sent`, `resend.email_failed`, `resend.failed`
+- `health.ok`, `health.db_unreachable`
+
+CPF, telefone, nome e e-mail completo nunca vão para o log. O e-mail aparece mascarado (`a***@example.com`) e, se `DAY1_LOG_SALT` estiver definido, também como hash HMAC-SHA256 truncado, para achar todas as tentativas da mesma pessoa. Mensagens de erro passam por uma redação que remove e-mails, CPFs e telefones. O `requestId` não é alterado.
+
+### Respostas da inscrição
+
+| Situação | HTTP | O que a pessoa vê |
+| --- | --- | --- |
+| Inscrição gravada | 201 | "Recebemos sua inscrição!" |
+| Mesmo envio repetido (retry ou duplo clique) | 201 | sucesso, sem segunda linha |
+| E-mail já inscrito | 200 | "Já recebemos uma inscrição com esse e-mail…" |
+| Banco indisponível, contingência guardou os dados | 202 | "Recebemos seus dados, mas houve uma instabilidade. Vamos confirmar por e-mail." |
+| JSON inválido ou validação | 400 | mensagem para recarregar ou erros por campo |
+| Inscrições encerradas | 410 | mensagem de encerramento |
+| Nada conseguiu guardar os dados | 503 ou 500 | erro, código do erro e WhatsApp |
+
+A falha no e-mail de confirmação nunca desfaz a inscrição: a gravação no banco é a fonte da verdade, e a pessoa pode pedir o reenvio.
+
+O banco é tentado até 3 vezes quando o erro é transitório (conexão, timeout, falha de fetch), com espera exponencial e jitter e limite de 5 segundos por tentativa. Erros de dados, como violação de restrição, não são repetidos nem vão para a contingência.
+
+O navegador gera um `submissionId` por formulário e o reenvia em cada tentativa. A coluna `submission_id` tem índice único, então retries e duplo clique não criam outra linha. O formulário também guarda um rascunho no `localStorage`, sem o CPF, por até 7 dias, e o apaga quando a inscrição dá certo. O botão fica desabilitado durante o envio, e sem conexão aparece um aviso.
+
+As páginas em `/register` têm um `error.tsx`: se a página quebrar, a pessoa pode tentar de novo e vê o código do erro.
+
+### Contingência quando o banco cai
+
+Se o banco continuar indisponível depois das tentativas, a inscrição completa é enviada por e-mail, pelo Resend que o site já usa, para `DAY1_FALLBACK_EMAIL` (padrão `trilhaufpb@gmail.com`). O assunto é `[HTP Dia 1][contingência] <submissionId>`. Só nesse caso a pessoa vê que recebemos os dados, mas houve uma instabilidade e vamos confirmar por e-mail. Se a contingência também falhar, ela vê o erro com o código e o WhatsApp.
+
+Por que e-mail, e não Vercel Blob ou KV: não exige serviço novo, conta nova nem plano pago, e a caixa da organização já é acompanhada. A desvantagem é que o corpo do e-mail contém dados pessoais, inclusive o CPF. Por isso o e-mail deve ficar só na caixa da organização, ser apagado depois da reimportação e não ser encaminhado. Blob ou KV guardariam os dados num armazenamento próprio, mas exigiriam configurar um store no projeto e cuidar de acesso e exclusão. Fica como alternativa se a organização preferir não ter CPF em e-mail.
+
+Para reimportar:
+
+~~~bash
+cd frontend
+# simulação: lista os registros, com e-mail mascarado
+npm run reimport:day1 -- --file contingencia.eml
+# grava no banco, com imported_from_fallback = true
+npm run reimport:day1 -- --file contingencia.eml --apply
+# arquivos do modo mock
+npm run reimport:day1 -- --dir .day1-fallback-mock --apply
+~~~
+
+O script aceita o e-mail salvo (`.eml` ou o texto copiado) ou um JSON. Rodar de novo não duplica, porque usa o mesmo `submission_id`. Ele não reenvia a confirmação; use o reenvio se a pessoa não recebeu.
+
+No modo mock, `DAY1_MOCK_DB_DOWN=1` simula o banco fora do ar e grava a contingência em memória e em `.day1-fallback-mock/` (ignorado pelo git). `DAY1_FALLBACK_MOCK=fail` simula a contingência falhando também.
+
+### Analytics
+
+Eventos do PostHog, sem dados pessoais: `day1_form_viewed`, `day1_form_started` (primeira interação com um campo), `day1_submit_attempt`, `day1_submit_success`, `day1_submit_duplicate`, `day1_submit_fallback`, `day1_submit_error` (com um código fixo, como `network`, `offline`, `validation` ou `http_503`) e `day1_resend_requested`. O funil `day1_form_viewed` → `day1_form_started` → `day1_submit_attempt` → `day1_submit_success` mostra quem abandonou antes de começar, quem começou e não enviou, e quem tentou e falhou. O PostHog continua no modo sem cookies já configurado; não há banner de consentimento para respeitar além disso.
+
+### Monitoramento
+
+`GET /api/health` responde `200 {"ok":true}` quando o banco responde e `503 {"ok":false}` quando não, sem detalhes.
+
+Para ver os logs: no painel da Vercel, abra o projeto, vá em **Logs** (ou **Observability**) e filtre pela rota `/api/register/day1` ou pelo texto do `requestId`. Como cada linha é JSON, dá para filtrar por `event`, por exemplo `registration.db_error`.
+
+Alerta simples e gratuito, sem configurar nada neste PR: um monitor externo gratuito, como UptimeRobot ou Better Stack no plano gratuito, pode chamar `https://www.hackthepath.com.br/api/health` a cada poucos minutos e avisar por e-mail quando a resposta não for 200. Na Vercel, os alertas de erro dependem do plano; confira o que o plano atual oferece antes de contar com eles. Sentry não foi ligado: exigiria uma conta nova, e os logs da Vercel mais o monitor de saúde cobrem o necessário por enquanto.
+
+### Roteiro: alguém diz que se inscreveu e não recebeu
+
+1. Peça o código do erro, se a pessoa viu um, e o e-mail usado.
+2. Procure o e-mail no banco: `select id, status, created_at, confirmation_sent_at, imported_from_fallback from day1_registrations where email = lower(trim('<e-mail>'));`
+3. Se a linha existe e `confirmation_sent_at` está vazio, o e-mail de confirmação falhou. Peça para a pessoa usar "Não recebi meu e-mail de confirmação" ou reenvie, e procure `registration.email_failed` nos logs.
+4. Se a linha existe e a confirmação foi enviada, oriente a conferir spam e promoções.
+5. Se a linha não existe, procure na caixa `trilhaufpb@gmail.com` por `[HTP Dia 1][contingência]` com o e-mail da pessoa. Se houver, reimporte com `npm run reimport:day1`.
+6. Se não há linha nem contingência, procure nos logs da Vercel o `requestId` informado, ou o e-mail mascarado e o hash. `registration.attempt` sem `registration.db_insert_ok` indica falha ou abandono no envio. `registration.validation_failed` mostra quais campos foram recusados.
+7. No PostHog, compare `day1_submit_attempt` com `day1_submit_success`, `day1_submit_fallback` e `day1_submit_error` no mesmo período para ver se houve falhas em série.
+8. Se nada aparecer, a inscrição provavelmente não foi enviada. Peça para a pessoa tentar de novo, se as inscrições ainda estiverem abertas, ou registre o contato pelo WhatsApp.

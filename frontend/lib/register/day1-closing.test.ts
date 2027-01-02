@@ -85,6 +85,7 @@ describe("Day 1 closing date", () => {
     expect(closed.status).toBe(410);
     expect(await closed.json()).toEqual({
       error: "closed",
+      requestId: expect.any(String),
       message: "As inscrições para o Dia 1 estão encerradas. Se você enviou uma inscrição, acompanhe seu e-mail para receber a confirmação da participação no Dia 1.",
     });
 

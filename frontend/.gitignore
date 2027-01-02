@@ -44,3 +44,6 @@ next-env.d.ts
 
 # Scratch reference material, not part of the app
 /transitions
+
+# Day 1 fallback records written in mock mode (contain personal data)
+.day1-fallback-mock/

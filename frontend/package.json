@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "approve:day1": "tsx scripts/approve-day1.ts"
+    "approve:day1": "tsx scripts/approve-day1.ts",
+    "reimport:day1": "tsx scripts/reimport-day1-fallback.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

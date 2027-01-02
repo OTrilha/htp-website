@@ -17,6 +17,15 @@ export type AnalyticsEvents = {
   registration_failed: { step: "team" | "application" | "submit" | "day1"; reason: WaitlistFailureReason };
   registration_day1_submitted: Record<string, never>;
   registration_day1_duplicate: Record<string, never>;
+  // Day 1 funnel. No personal data: only fixed codes.
+  day1_form_viewed: Record<string, never>;
+  day1_form_started: Record<string, never>;
+  day1_submit_attempt: Record<string, never>;
+  day1_submit_success: Record<string, never>;
+  day1_submit_duplicate: Record<string, never>;
+  day1_submit_fallback: Record<string, never>;
+  day1_submit_error: { code: string };
+  day1_resend_requested: Record<string, never>;
   faq_opened: { question: string; position: number };
   section_viewed: { section: string };
   sponsor_clicked: { sponsor: string };

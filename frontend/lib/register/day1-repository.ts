@@ -29,7 +29,18 @@ export type Day1InsertInput = {
   consentSponsorsAt: Date | null;
   userAgent?: string;
   source?: string;
+  submissionId?: string;
+  importedFromFallback?: boolean;
 };
+
+export type Day1InsertResult = {
+  /** False when the email already has a registration. */
+  inserted: boolean;
+  /** True when this submission id was already stored by an earlier attempt. */
+  replayed: boolean;
+};
+
+export type Day1DbOptions = { signal?: AbortSignal };
 
 export type Day1Row = {
   id: string;
@@ -51,31 +62,33 @@ export const DAY1_RESEND_WINDOW_MS = 60 * 60 * 1000;
 
 export interface Day1Repository {
   /** Atomically reserves a resend. Null when the email is unknown or the limit was reached. */
-  claimResend(email: string, now: Date): Promise<Day1ResendRecipient | null>;
+  claimResend(email: string, now: Date, options?: Day1DbOptions): Promise<Day1ResendRecipient | null>;
   markConfirmationSent(email: string, at: Date): Promise<void>;
   /** Inserts the registration; `inserted` is false when the email is already registered. */
-  insert(input: Day1InsertInput): Promise<{ inserted: boolean }>;
+  insert(input: Day1InsertInput, options?: Day1DbOptions): Promise<Day1InsertResult>;
+  /** Checks connectivity. Throws when the database cannot be reached. */
+  ping(options?: Day1DbOptions): Promise<void>;
   /** Every registration, oldest first. Used by the approval run. */
   list(): Promise<Day1Row[]>;
   setStatus(ids: string[], status: Day1Status, at: Date): Promise<void>;
   applyApproval(plan: Day1ApprovalPlan, newHackathon: HackathonApproved[], at: Date): Promise<void>;
 }
 
-function db() {
+function db(options: Day1DbOptions = {}) {
   const url = process.env.DATABASE_URL;
 
   if (!url) {
     throw new Error("Missing DATABASE_URL.");
   }
 
-  return neon(url);
+  return neon(url, options.signal ? { fetchOptions: { signal: options.signal } } : undefined);
 }
 
 export const neonDay1Repository: Day1Repository = {
-  async claimResend(email, now) {
+  async claimResend(email, now, options) {
     const at = now.toISOString();
     const cutoff = new Date(now.getTime() - DAY1_RESEND_WINDOW_MS).toISOString();
-    const rows = await db()`
+    const rows = await db(options)`
       update day1_registrations
       set resend_count = case
             when resend_window_started_at is null or resend_window_started_at <= ${cutoff}::timestamptz then 1
@@ -109,13 +122,20 @@ export const neonDay1Repository: Day1Repository = {
     `;
   },
 
-  async insert(input) {
-    const rows = await db()`
+  async ping(options) {
+    await db(options)`select 1`;
+  },
+
+  async insert(input, options) {
+    const sql = db(options);
+    let rows: Record<string, unknown>[];
+    try {
+      rows = await sql`
       insert into day1_registrations (
         email, name, phone, city, state, education_level, institution, course, linkedin, locale,
         consent_privacy_version, consent_privacy_at, consent_sponsors, consent_sponsors_at,
         user_agent, source, cpf, birth_state, current_period, expected_graduation, github, website,
-        consent_estudar, consent_estudar_at
+        consent_estudar, consent_estudar_at, submission_id, imported_from_fallback
       )
       values (
         ${input.email}, ${input.name}, ${input.phone}, ${input.city}, ${input.state},
@@ -126,13 +146,27 @@ export const neonDay1Repository: Day1Repository = {
         ${input.userAgent ?? null}, ${input.source ?? null},
         ${input.cpf ?? null}, ${input.birthState ?? null}, ${input.currentPeriod ?? null},
         ${input.expectedGraduation ?? null}, ${input.github ?? null}, ${input.website ?? null},
-        ${input.consentEstudar ?? false}, ${input.consentEstudarAt?.toISOString() ?? null}
+        ${input.consentEstudar ?? false}, ${input.consentEstudarAt?.toISOString() ?? null},
+        ${input.submissionId ?? null}, ${input.importedFromFallback ?? false}
       )
       on conflict (email) do nothing
       returning id
     `;
+    } catch (error) {
+      // A retry that raced with the first attempt can hit the submission_id unique index.
+      if (!input.submissionId || (error as { code?: string }).code !== "23505") throw error;
+      rows = [];
+    }
 
-    return { inserted: rows.length > 0 };
+    if (rows.length > 0) return { inserted: true, replayed: false };
+    if (input.submissionId) {
+      const same = await sql`
+        select 1 from day1_registrations
+        where submission_id = ${input.submissionId}::uuid and email = ${input.email}
+      `;
+      if (same.length > 0) return { inserted: false, replayed: true };
+    }
+    return { inserted: false, replayed: false };
   },
 
   async list() {
@@ -201,6 +235,7 @@ export function createMemoryDay1Repository(seed: Day1Row[] = []): Day1Repository
   const emails = new Set(seed.map((row) => row.email));
   const imported: HackathonApproved[] = [];
   const records: Day1InsertInput[] = [];
+  const submissions = new Map<string, string>();
   const resends = new Map<string, { count: number; startedAt: number }>();
   let counter = 0;
 
@@ -230,13 +265,21 @@ export function createMemoryDay1Repository(seed: Day1Row[] = []): Day1Repository
       const row = rows.find((item) => item.email === email);
       if (row) row.confirmationSentAt = at;
     },
+    async ping() {},
     async insert(input) {
-      if (emails.has(input.email)) return { inserted: false };
+      if (process.env.DAY1_MOCK_DB_DOWN === "1") {
+        throw Object.assign(new Error("fetch failed"), { code: "ECONNREFUSED" });
+      }
+      if (input.submissionId && submissions.get(input.submissionId) === input.email) {
+        return { inserted: false, replayed: true };
+      }
+      if (emails.has(input.email)) return { inserted: false, replayed: false };
       emails.add(input.email);
+      if (input.submissionId) submissions.set(input.submissionId, input.email);
       records.push({ ...input });
       counter += 1;
       rows.push({ id: `mock-${counter}`, email: input.email, status: "pending", createdAt: new Date() });
-      return { inserted: true };
+      return { inserted: true, replayed: false };
     },
     async list() {
       return [...rows].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
