@@ -1,12 +1,29 @@
 "use client";
 
-import { HIGH_SCHOOL_YEARS } from "@/lib/register/education";
+import { useEffect, useRef } from "react";
+
+import { HIGH_SCHOOL_YEARS, isHighSchoolYear } from "@/lib/register/education";
 import { useCopy } from "@/lib/i18n/context";
 
 import { inputClass } from "./fields";
 
 /** Shared by Day 1 and hackathon forms. */
-export function HighSchoolYear({ error, required }: { error?: string; required?: boolean }) {
+export function HighSchoolYear({
+  error,
+  required,
+  readSavedYear,
+}: {
+  error?: string;
+  required?: boolean;
+  /** Drafts are restored before this select is rendered. */
+  readSavedYear?: () => string | undefined;
+}) {
+  const ref = useRef<HTMLSelectElement>(null);
+  const saved = useRef(readSavedYear);
+  useEffect(() => {
+    const value = saved.current?.();
+    if (ref.current && !ref.current.value && isHighSchoolYear(value) && value) ref.current.value = value;
+  }, []);
   const { t } = useCopy();
   const c = t.apply.day1.fields;
   const labels = [c.schoolYear1, c.schoolYear2, c.schoolYear3];
@@ -16,6 +33,7 @@ export function HighSchoolYear({ error, required }: { error?: string; required?:
         {c.schoolYear}
       </label>
       <select
+        ref={ref}
         id="f-currentPeriod"
         name="currentPeriod"
         defaultValue=""
