@@ -1,11 +1,11 @@
 # Inscrição do Dia 1 no site
 
-A inscrição do dia aberto (Dia 1, 20/02/2027) sai do Luma e passa a ser feita no próprio site, em **/register/day1**. O cartão "Dia aberto" em /register leva para lá.
+A inscrição do dia aberto (Dia 1, 20/02/2027) sai do Luma e passa a ser feita no próprio site, em **/register/open-day**. O cartão "Dia aberto" em /register leva para lá. O endereço antigo /register/day1 redireciona permanentemente para /register/open-day. As rotas da API continuam em /api/register/day1.
 
 ## Fluxo
 
 1. A pessoa abre /register e escolhe "Dia aberto" ou "Hackathon".
-2. Em /register/day1 ela preenche: nome completo, e-mail, CPF, estado de nascimento (UF), telefone, cidade, estado (UF), nível de ensino, instituição, curso, período atual e previsão de conclusão (MM/AAAA). GitHub, LinkedIn e site ou portfólio são opcionais. Instituição e curso são obrigatórios para estudantes e opcionais para quem já se formou. Período atual e previsão de conclusão são obrigatórios para estudantes e não são guardados para quem já se formou. O CPF é guardado somente com dígitos e não deve aparecer em logs.
+2. Em /register/open-day ela preenche: nome completo, e-mail, CPF, estado de nascimento (UF), telefone, cidade, estado (UF), nível de ensino, instituição, curso, período atual e previsão de conclusão (MM/AAAA). GitHub, LinkedIn e site ou portfólio são opcionais. Instituição e curso são obrigatórios para estudantes e opcionais para quem já se formou. Período atual e previsão de conclusão são obrigatórios para estudantes e não são guardados para quem já se formou. O CPF é guardado somente com dígitos e não deve aparecer em logs.
 3. Ela aceita a política de privacidade (obrigatório). Pode marcar, se quiser, dois consentimentos separados, ambos opcionais e desmarcados: o compartilhamento com os patrocinadores para recrutamento e o compartilhamento com a Fundação Estudar.
 4. O formulário envia para POST /api/register/day1. A inscrição entra como **pending**.
 5. Se já recebemos uma inscrição com o mesmo e-mail, a resposta é "Já recebemos sua inscrição.", sem erro.
