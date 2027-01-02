@@ -32,7 +32,7 @@ export function TrackCards() {
 
   return (
     <nav aria-label={t.apply.trackLegend} className="border-t border-[#2a2a2a]">
-      <Link href="/register/day1" className={rowClass}>
+      <Link href="/register/open-day" className={rowClass}>
         {row(open)}
       </Link>
       <Link href="/register/team" className={rowClass}>

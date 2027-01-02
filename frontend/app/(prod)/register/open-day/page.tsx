@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t.apply.day1.metaTitle,
     description: t.apply.day1.metaDescription,
-    alternates: { canonical: "/register/day1" },
+    alternates: { canonical: "/register/open-day" },
   };
 }
 
