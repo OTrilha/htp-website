@@ -43,7 +43,6 @@ export type HackathonInsertInput = {
   achievement1: string;
   achievement2: string;
   topProject: string;
-  topProjectRole: string;
   topProjectLink?: string;
   extraAnswer?: string;
 
@@ -108,7 +107,6 @@ export type HackathonExportRegistration = {
   achievement1: string;
   achievement2: string;
   topProject: string;
-  topProjectRole: string;
   topProjectLink: string | null;
   extraAnswer: string | null;
   status: HackathonStatus;
@@ -222,7 +220,7 @@ export const neonHackathonRepository: HackathonRepository = {
               name, birth_date, phone, city, state, cpf, birth_state,
               education_level, institution, course, current_period, expected_graduation,
               shirt_size, github, linkedin, website,
-              achievement_1, achievement_2, top_project, top_project_role, top_project_link, extra_answer,
+              achievement_1, achievement_2, top_project, top_project_link, extra_answer,
               locale, consent_privacy_version, consent_privacy_at,
               consent_sponsors, consent_sponsors_at, consent_estudar, consent_estudar_at,
               user_agent, submission_id, imported_from_fallback
@@ -234,7 +232,7 @@ export const neonHackathonRepository: HackathonRepository = {
               ${input.educationLevel}, ${input.institution ?? null}, ${input.course ?? null},
               ${input.currentPeriod ?? null}, ${input.expectedGraduation ?? null},
               ${input.shirt}, ${input.github ?? null}, ${input.linkedin ?? null}, ${input.website ?? null},
-              ${input.achievement1}, ${input.achievement2}, ${input.topProject}, ${input.topProjectRole},
+              ${input.achievement1}, ${input.achievement2}, ${input.topProject},
               ${input.topProjectLink ?? null}, ${input.extraAnswer ?? null},
               ${input.locale}, ${input.consentPrivacyVersion}, ${input.consentPrivacyAt.toISOString()}::timestamptz,
               ${input.consentSponsors}, ${input.consentSponsorsAt?.toISOString() ?? null}::timestamptz,
@@ -302,7 +300,7 @@ export const neonHackathonRepository: HackathonRepository = {
             name, birth_date, phone, city, state, cpf, birth_state,
             education_level, institution, course, current_period, expected_graduation,
             shirt_size, github, linkedin, website,
-            achievement_1, achievement_2, top_project, top_project_role, top_project_link, extra_answer,
+            achievement_1, achievement_2, top_project, top_project_link, extra_answer,
             locale, consent_privacy_version, consent_privacy_at,
             consent_sponsors, consent_sponsors_at, consent_estudar, consent_estudar_at,
             user_agent, submission_id, imported_from_fallback
@@ -314,7 +312,7 @@ export const neonHackathonRepository: HackathonRepository = {
             ${input.educationLevel}, ${input.institution ?? null}, ${input.course ?? null},
             ${input.currentPeriod ?? null}, ${input.expectedGraduation ?? null},
             ${input.shirt}, ${input.github ?? null}, ${input.linkedin ?? null}, ${input.website ?? null},
-            ${input.achievement1}, ${input.achievement2}, ${input.topProject}, ${input.topProjectRole},
+            ${input.achievement1}, ${input.achievement2}, ${input.topProject},
             ${input.topProjectLink ?? null}, ${input.extraAnswer ?? null},
             ${input.locale}, ${input.consentPrivacyVersion}, ${input.consentPrivacyAt.toISOString()}::timestamptz,
             ${input.consentSponsors}, ${input.consentSponsorsAt?.toISOString() ?? null}::timestamptz,
@@ -367,7 +365,7 @@ export const neonHackathonRepository: HackathonRepository = {
           name, birth_date, phone, city, state, cpf, birth_state,
           education_level, institution, course, current_period, expected_graduation,
           shirt_size, github, linkedin, website,
-          achievement_1, achievement_2, top_project, top_project_role, top_project_link, extra_answer,
+          achievement_1, achievement_2, top_project, top_project_link, extra_answer,
           locale, consent_privacy_version, consent_privacy_at,
           consent_sponsors, consent_sponsors_at, consent_estudar, consent_estudar_at,
           user_agent, submission_id, imported_from_fallback
@@ -379,7 +377,7 @@ export const neonHackathonRepository: HackathonRepository = {
           ${input.educationLevel}, ${input.institution ?? null}, ${input.course ?? null},
           ${input.currentPeriod ?? null}, ${input.expectedGraduation ?? null},
           ${input.shirt}, ${input.github ?? null}, ${input.linkedin ?? null}, ${input.website ?? null},
-          ${input.achievement1}, ${input.achievement2}, ${input.topProject}, ${input.topProjectRole},
+          ${input.achievement1}, ${input.achievement2}, ${input.topProject},
           ${input.topProjectLink ?? null}, ${input.extraAnswer ?? null},
           ${input.locale}, ${input.consentPrivacyVersion}, ${input.consentPrivacyAt.toISOString()}::timestamptz,
           ${input.consentSponsors}, ${input.consentSponsorsAt?.toISOString() ?? null}::timestamptz,
@@ -467,7 +465,7 @@ export const neonHackathonRepository: HackathonRepository = {
         r.name, to_char(r.birth_date, 'YYYY-MM-DD') as birth_date, r.phone, r.city, r.state,
         r.cpf, r.birth_state, r.education_level, r.institution, r.course,
         r.current_period, r.expected_graduation, r.shirt_size, r.github, r.linkedin, r.website,
-        r.achievement_1, r.achievement_2, r.top_project, r.top_project_role, r.top_project_link, r.extra_answer,
+        r.achievement_1, r.achievement_2, r.top_project, r.r.top_project_link, r.extra_answer,
         r.status, r.consent_sponsors, r.consent_estudar, r.imported_from_fallback, r.created_at
       from hackathon_registrations r
       left join hackathon_teams t on t.id = r.team_id
@@ -506,7 +504,6 @@ export const neonHackathonRepository: HackathonRepository = {
         achievement1: String(row.achievement_1),
         achievement2: String(row.achievement_2),
         topProject: String(row.top_project),
-        topProjectRole: String(row.top_project_role),
         topProjectLink: row.top_project_link ? String(row.top_project_link) : null,
         extraAnswer: row.extra_answer ? String(row.extra_answer) : null,
         status: String(row.status) as HackathonStatus,
@@ -722,7 +719,6 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
             achievement1: r.achievement1,
             achievement2: r.achievement2,
             topProject: r.topProject,
-            topProjectRole: r.topProjectRole,
             topProjectLink: r.topProjectLink ?? null,
             extraAnswer: r.extraAnswer ?? null,
             status: r.status,

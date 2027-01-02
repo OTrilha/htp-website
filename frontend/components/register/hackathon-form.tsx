@@ -238,7 +238,6 @@ export function HackathonForm({
       achievement1: value("achievement1"),
       achievement2: value("achievement2"),
       topProject: value("topProject"),
-      topProjectRole: value("topProjectRole"),
       topProjectLink: value("topProjectLink"),
       extraAnswer: hackathonExtraQuestion.enabled ? value("extraAnswer") : undefined,
       consent: data.get("consent") === "on" || undefined,
@@ -921,6 +920,8 @@ export function HackathonForm({
             required
           />
 
+          <p className="m-0 mt-2 text-sm leading-relaxed text-white/70">{c.fields.topProjectIntro}</p>
+
           <Field
             name="topProject"
             label={c.fields.topProject}
@@ -931,23 +932,13 @@ export function HackathonForm({
             required
           />
 
-          <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <Field
-              name="topProjectRole"
-              label={c.fields.topProjectRole}
-              placeholder={c.fields.topProjectRolePlaceholder}
-              error={errors.topProjectRole as never}
-              maxLength={300}
-              required
-            />
-            <Field
-              name="topProjectLink"
-              label={c.fields.topProjectLink}
-              placeholder={c.fields.topProjectLinkPlaceholder}
-              error={errors.topProjectLink as never}
-              maxLength={300}
-            />
-          </div>
+          <Field
+            name="topProjectLink"
+            label={c.fields.topProjectLink}
+            placeholder={c.fields.topProjectLinkPlaceholder}
+            error={errors.topProjectLink as never}
+            maxLength={300}
+          />
 
           {hackathonExtraQuestion.enabled ? (
             <Field

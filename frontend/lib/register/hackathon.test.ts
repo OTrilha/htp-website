@@ -36,7 +36,6 @@ function validPerson(overrides: Record<string, unknown> = {}) {
     achievement1: "Medalha na OBI.",
     achievement2: "Liderei um projeto de extensão com 200 estudantes.",
     topProject: "Plataforma de monitoria aberta para calouros de computação.",
-    topProjectRole: "Backend e arquitetura de banco de dados",
     topProjectLink: "https://github.com/analima/monitoria",
     consent: true,
     consentSponsors: false,

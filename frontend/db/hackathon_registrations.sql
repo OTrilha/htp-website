@@ -41,7 +41,6 @@ create table if not exists hackathon_registrations (
   achievement_1               text        not null,
   achievement_2               text        not null,
   top_project                 text        not null,
-  top_project_role            text        not null,
   top_project_link            text,
   extra_answer                text,
 

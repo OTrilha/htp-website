@@ -221,7 +221,6 @@ export const hackathonSchema = z
     achievement1: text(2000),
     achievement2: text(2000),
     topProject: text(2000),
-    topProjectRole: text(300),
     topProjectLink: optionalWebsite,
     extraAnswer: optionalText(hackathonExtraQuestion.maxLength),
 

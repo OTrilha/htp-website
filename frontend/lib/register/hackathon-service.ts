@@ -109,7 +109,6 @@ function toInsertInput(data: HackathonData, now: Date, userAgent?: string): Hack
     achievement1: data.achievement1,
     achievement2: data.achievement2,
     topProject: data.topProject,
-    topProjectRole: data.topProjectRole,
     topProjectLink: data.topProjectLink,
     extraAnswer: data.extraAnswer,
     locale: data.locale,
