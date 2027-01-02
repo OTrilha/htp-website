@@ -9,7 +9,7 @@ import type { HackathonRole, HackathonStatus } from "./hackathon-schema";
 export type HackathonTeamSummary = {
   id: string;
   code: string;
-  name: string;
+  leaderFirstName: string;
   memberFirstNames: string[];
   memberCount: number;
   maxMembers: number;
@@ -18,7 +18,6 @@ export type HackathonTeamSummary = {
 
 export type HackathonInsertInput = {
   role: HackathonRole;
-  teamName?: string;
   videoUrl?: string;
   teamCode?: string;
 
@@ -42,7 +41,8 @@ export type HackathonInsertInput = {
   website?: string;
 
   pitch: string;
-  achievements: string;
+  achievement1: string;
+  achievement2: string;
   topProject: string;
   topProjectRole: string;
   topProjectLink?: string;
@@ -62,25 +62,24 @@ export type HackathonInsertInput = {
 };
 
 export type HackathonInsertOutcome =
-  | { kind: "inserted"; teamCode?: string; teamName?: string }
-  | { kind: "replayed"; teamCode?: string; teamName?: string }
+  | { kind: "inserted"; teamCode?: string; leaderFirstName?: string }
+  | { kind: "replayed"; teamCode?: string; leaderFirstName?: string }
   | { kind: "duplicate" }
   | { kind: "team_not_found" }
-  | { kind: "team_full"; teamName: string };
+  | { kind: "team_full"; leaderFirstName: string };
 
 export type HackathonResendRecipient = {
   email: string;
   name: string;
   role: HackathonRole;
   teamCode?: string;
-  teamName?: string;
+  leaderFirstName?: string;
   locale: "pt" | "en";
 };
 
 export type HackathonExportTeam = {
   id: string;
   code: string;
-  name: string;
   videoUrl: string;
   createdAt: string;
 };
@@ -91,7 +90,6 @@ export type HackathonExportRegistration = {
   role: HackathonRole;
   teamId: string | null;
   teamCode: string | null;
-  teamName: string | null;
   name: string;
   birthDate: string;
   phone: string;
@@ -109,7 +107,8 @@ export type HackathonExportRegistration = {
   linkedin: string | null;
   website: string | null;
   pitch: string;
-  achievements: string;
+  achievement1: string;
+  achievement2: string;
   topProject: string;
   topProjectRole: string;
   topProjectLink: string | null;
@@ -152,10 +151,10 @@ async function checkReplay(
   sql: ReturnType<typeof db>,
   email: string,
   submissionId?: string,
-): Promise<{ replayed: boolean; teamCode?: string; teamName?: string }> {
+): Promise<{ replayed: boolean; teamCode?: string; leaderFirstName?: string }> {
   if (!submissionId) return { replayed: false };
   const rows = (await sql`
-    select r.id, t.code as team_code, t.name as team_name
+    select r.id, t.code as team_code, (select l.name from hackathon_registrations l where l.team_id = t.id and l.role = 'leader' limit 1) as leader_name
     from hackathon_registrations r
     left join hackathon_teams t on t.id = r.team_id
     where r.submission_id = ${submissionId}::uuid and r.email = ${email}
@@ -165,7 +164,7 @@ async function checkReplay(
   return {
     replayed: true,
     teamCode: rows[0].team_code ? String(rows[0].team_code) : undefined,
-    teamName: rows[0].team_name ? String(rows[0].team_name) : undefined,
+    leaderFirstName: rows[0].leader_name ? firstNameOf(String(rows[0].leader_name)) : undefined,
   };
 }
 
@@ -173,22 +172,22 @@ export const neonHackathonRepository: HackathonRepository = {
   async findTeamByCode(code, options) {
     const sql = db(options);
     const teams = (await sql`
-      select id, code, name from hackathon_teams where code = ${code} limit 1
+      select id, code from hackathon_teams where code = ${code} limit 1
     `) as Record<string, unknown>[];
     const team = teams[0];
     if (!team) return null;
 
     const members = (await sql`
-      select name from hackathon_registrations
+      select name, role from hackathon_registrations
       where team_id = ${String(team.id)}::uuid
-      order by created_at asc
+      order by (role = 'leader') desc, created_at asc
     `) as Record<string, unknown>[];
 
     const memberFirstNames = members.map((row) => firstNameOf(String(row.name)));
     return {
       id: String(team.id),
       code: String(team.code),
-      name: String(team.name),
+      leaderFirstName: firstNameOf(String(members.find((m) => m.role === "leader")?.name ?? '')),
       memberFirstNames,
       memberCount: members.length,
       maxMembers: HACKATHON_MAX_TEAM_SIZE,
@@ -200,7 +199,7 @@ export const neonHackathonRepository: HackathonRepository = {
     const sql = db(options);
     const replay = await checkReplay(sql, input.email, input.submissionId);
     if (replay.replayed) {
-      return { kind: "replayed", teamCode: replay.teamCode, teamName: replay.teamName };
+      return { kind: "replayed", teamCode: replay.teamCode, leaderFirstName: replay.leaderFirstName };
     }
 
     const existingEmail = (await sql`
@@ -215,9 +214,9 @@ export const neonHackathonRepository: HackathonRepository = {
         // Single writable CTE: creates team and leader registration atomically.
         const rows = (await sql`
           with new_team as (
-            insert into hackathon_teams (code, name, video_url)
-            values (${code}, ${input.teamName ?? ""}, ${input.videoUrl ?? ""})
-            returning id, code, name
+            insert into hackathon_teams (code, video_url)
+            values (${code}, ${input.videoUrl ?? ""})
+            returning id, code
           ),
           new_reg as (
             insert into hackathon_registrations (
@@ -225,7 +224,7 @@ export const neonHackathonRepository: HackathonRepository = {
               name, birth_date, phone, city, state, cpf, birth_state,
               education_level, institution, course, current_period, expected_graduation,
               shirt_size, github, linkedin, website,
-              pitch, achievements, top_project, top_project_role, top_project_link, extra_answer,
+              pitch, achievement_1, achievement_2, top_project, top_project_role, top_project_link, extra_answer,
               locale, consent_privacy_version, consent_privacy_at,
               consent_sponsors, consent_sponsors_at, consent_estudar, consent_estudar_at,
               user_agent, submission_id, imported_from_fallback
@@ -237,7 +236,7 @@ export const neonHackathonRepository: HackathonRepository = {
               ${input.educationLevel}, ${input.institution ?? null}, ${input.course ?? null},
               ${input.currentPeriod ?? null}, ${input.expectedGraduation ?? null},
               ${input.shirt}, ${input.github ?? null}, ${input.linkedin ?? null}, ${input.website ?? null},
-              ${input.pitch}, ${input.achievements}, ${input.topProject}, ${input.topProjectRole},
+              ${input.pitch}, ${input.achievement1}, ${input.achievement2}, ${input.topProject}, ${input.topProjectRole},
               ${input.topProjectLink ?? null}, ${input.extraAnswer ?? null},
               ${input.locale}, ${input.consentPrivacyVersion}, ${input.consentPrivacyAt.toISOString()}::timestamptz,
               ${input.consentSponsors}, ${input.consentSponsorsAt?.toISOString() ?? null}::timestamptz,
@@ -251,13 +250,13 @@ export const neonHackathonRepository: HackathonRepository = {
             set leader_registration_id = new_reg.id
             from new_reg
             where hackathon_teams.id = new_reg.team_id
-            returning hackathon_teams.code, hackathon_teams.name
+            returning hackathon_teams.code
           )
-          select code, name from linked
+          select code from linked
         `) as Record<string, unknown>[];
 
         if (rows.length > 0) {
-          return { kind: "inserted", teamCode: String(rows[0].code), teamName: String(rows[0].name) };
+          return { kind: "inserted", teamCode: String(rows[0].code), leaderFirstName: firstNameOf(input.name) };
         }
       } catch (error) {
         const pgCode = (error as { code?: string; constraint?: string }).code;
@@ -269,7 +268,7 @@ export const neonHackathonRepository: HackathonRepository = {
           }
           const raceReplay = await checkReplay(sql, input.email, input.submissionId);
           if (raceReplay.replayed) {
-            return { kind: "replayed", teamCode: raceReplay.teamCode, teamName: raceReplay.teamName };
+            return { kind: "replayed", teamCode: raceReplay.teamCode, leaderFirstName: raceReplay.leaderFirstName };
           }
           return { kind: "duplicate" };
         }
@@ -283,7 +282,7 @@ export const neonHackathonRepository: HackathonRepository = {
     const sql = db(options);
     const replay = await checkReplay(sql, input.email, input.submissionId);
     if (replay.replayed) {
-      return { kind: "replayed", teamCode: replay.teamCode, teamName: replay.teamName };
+      return { kind: "replayed", teamCode: replay.teamCode, leaderFirstName: replay.leaderFirstName };
     }
 
     const code = input.teamCode ?? "";
@@ -292,7 +291,7 @@ export const neonHackathonRepository: HackathonRepository = {
     try {
       const rows = (await sql`
         with target_team as (
-          select id, code, name from hackathon_teams where code = ${code} for update
+          select id, code from hackathon_teams where code = ${code} for update
         ),
         member_count as (
           select count(*)::int as cnt
@@ -305,7 +304,7 @@ export const neonHackathonRepository: HackathonRepository = {
             name, birth_date, phone, city, state, cpf, birth_state,
             education_level, institution, course, current_period, expected_graduation,
             shirt_size, github, linkedin, website,
-            pitch, achievements, top_project, top_project_role, top_project_link, extra_answer,
+            pitch, achievement_1, achievement_2, top_project, top_project_role, top_project_link, extra_answer,
             locale, consent_privacy_version, consent_privacy_at,
             consent_sponsors, consent_sponsors_at, consent_estudar, consent_estudar_at,
             user_agent, submission_id, imported_from_fallback
@@ -317,7 +316,7 @@ export const neonHackathonRepository: HackathonRepository = {
             ${input.educationLevel}, ${input.institution ?? null}, ${input.course ?? null},
             ${input.currentPeriod ?? null}, ${input.expectedGraduation ?? null},
             ${input.shirt}, ${input.github ?? null}, ${input.linkedin ?? null}, ${input.website ?? null},
-            ${input.pitch}, ${input.achievements}, ${input.topProject}, ${input.topProjectRole},
+            ${input.pitch}, ${input.achievement1}, ${input.achievement2}, ${input.topProject}, ${input.topProjectRole},
             ${input.topProjectLink ?? null}, ${input.extraAnswer ?? null},
             ${input.locale}, ${input.consentPrivacyVersion}, ${input.consentPrivacyAt.toISOString()}::timestamptz,
             ${input.consentSponsors}, ${input.consentSponsorsAt?.toISOString() ?? null}::timestamptz,
@@ -330,7 +329,7 @@ export const neonHackathonRepository: HackathonRepository = {
         )
         select
           (select code from target_team) as team_code,
-          (select name from target_team) as team_name,
+          (select l.name from hackathon_registrations l join target_team tt on tt.id = l.team_id where l.role = 'leader' limit 1) as leader_name,
           (select cnt from member_count) as member_count,
           (select count(*)::int from inserted) as inserted_count
       `) as Record<string, unknown>[];
@@ -338,21 +337,21 @@ export const neonHackathonRepository: HackathonRepository = {
       const row = rows[0];
       if (!row || !row.team_code) return { kind: "team_not_found" };
       if (Number(row.inserted_count) > 0) {
-        return { kind: "inserted", teamCode: String(row.team_code), teamName: String(row.team_name) };
+        return { kind: "inserted", teamCode: String(row.team_code), leaderFirstName: firstNameOf(String(row.leader_name ?? "")) };
       }
       if (Number(row.member_count) >= HACKATHON_MAX_TEAM_SIZE) {
-        return { kind: "team_full", teamName: String(row.team_name) };
+        return { kind: "team_full", leaderFirstName: firstNameOf(String(row.leader_name ?? "")) };
       }
       const afterReplay = await checkReplay(sql, input.email, input.submissionId);
       if (afterReplay.replayed) {
-        return { kind: "replayed", teamCode: afterReplay.teamCode, teamName: afterReplay.teamName };
+        return { kind: "replayed", teamCode: afterReplay.teamCode, leaderFirstName: afterReplay.leaderFirstName };
       }
       return { kind: "duplicate" };
     } catch (error) {
       if ((error as { code?: string }).code === "23505") {
         const raceReplay = await checkReplay(sql, input.email, input.submissionId);
         if (raceReplay.replayed) {
-          return { kind: "replayed", teamCode: raceReplay.teamCode, teamName: raceReplay.teamName };
+          return { kind: "replayed", teamCode: raceReplay.teamCode, leaderFirstName: raceReplay.leaderFirstName };
         }
         return { kind: "duplicate" };
       }
@@ -370,7 +369,7 @@ export const neonHackathonRepository: HackathonRepository = {
           name, birth_date, phone, city, state, cpf, birth_state,
           education_level, institution, course, current_period, expected_graduation,
           shirt_size, github, linkedin, website,
-          pitch, achievements, top_project, top_project_role, top_project_link, extra_answer,
+          pitch, achievement_1, achievement_2, top_project, top_project_role, top_project_link, extra_answer,
           locale, consent_privacy_version, consent_privacy_at,
           consent_sponsors, consent_sponsors_at, consent_estudar, consent_estudar_at,
           user_agent, submission_id, imported_from_fallback
@@ -382,7 +381,7 @@ export const neonHackathonRepository: HackathonRepository = {
           ${input.educationLevel}, ${input.institution ?? null}, ${input.course ?? null},
           ${input.currentPeriod ?? null}, ${input.expectedGraduation ?? null},
           ${input.shirt}, ${input.github ?? null}, ${input.linkedin ?? null}, ${input.website ?? null},
-          ${input.pitch}, ${input.achievements}, ${input.topProject}, ${input.topProjectRole},
+          ${input.pitch}, ${input.achievement1}, ${input.achievement2}, ${input.topProject}, ${input.topProjectRole},
           ${input.topProjectLink ?? null}, ${input.extraAnswer ?? null},
           ${input.locale}, ${input.consentPrivacyVersion}, ${input.consentPrivacyAt.toISOString()}::timestamptz,
           ${input.consentSponsors}, ${input.consentSponsorsAt?.toISOString() ?? null}::timestamptz,
@@ -428,14 +427,14 @@ export const neonHackathonRepository: HackathonRepository = {
     if (rows.length > 0) {
       const row = rows[0];
       let teamCode: string | undefined;
-      let teamName: string | undefined;
+      let leaderFirstName: string | undefined;
       if (row.team_id) {
         const teamRows = (await db(options)`
-          select code, name from hackathon_teams where id = ${String(row.team_id)}::uuid limit 1
+          select t.code, (select l.name from hackathon_registrations l where l.team_id = t.id and l.role = 'leader' limit 1) as name from hackathon_teams t where t.id = ${String(row.team_id)}::uuid limit 1
         `) as Record<string, unknown>[];
         if (teamRows[0]) {
           teamCode = String(teamRows[0].code);
-          teamName = String(teamRows[0].name);
+          leaderFirstName = firstNameOf(String(teamRows[0].name ?? ""));
         }
       }
       return {
@@ -443,7 +442,7 @@ export const neonHackathonRepository: HackathonRepository = {
         name: String(row.name),
         role: String(row.role) as HackathonRole,
         teamCode,
-        teamName,
+        leaderFirstName,
         locale: row.locale === "en" ? "en" : "pt",
       };
     }
@@ -460,17 +459,17 @@ export const neonHackathonRepository: HackathonRepository = {
   async exportAll() {
     const sql = db();
     const teamRows = (await sql`
-      select id, code, name, video_url, created_at
+      select id, code, video_url, created_at
       from hackathon_teams
       order by created_at asc
     `) as Record<string, unknown>[];
     const regRows = (await sql`
       select
-        r.id, r.email, r.role, r.team_id, t.code as team_code, t.name as team_name,
+        r.id, r.email, r.role, r.team_id, t.code as team_code,
         r.name, to_char(r.birth_date, 'YYYY-MM-DD') as birth_date, r.phone, r.city, r.state,
         r.cpf, r.birth_state, r.education_level, r.institution, r.course,
         r.current_period, r.expected_graduation, r.shirt_size, r.github, r.linkedin, r.website,
-        r.pitch, r.achievements, r.top_project, r.top_project_role, r.top_project_link, r.extra_answer,
+        r.pitch, r.achievement_1, r.achievement_2, r.top_project, r.top_project_role, r.top_project_link, r.extra_answer,
         r.status, r.consent_sponsors, r.consent_estudar, r.imported_from_fallback, r.created_at
       from hackathon_registrations r
       left join hackathon_teams t on t.id = r.team_id
@@ -481,7 +480,6 @@ export const neonHackathonRepository: HackathonRepository = {
       teams: teamRows.map((row) => ({
         id: String(row.id),
         code: String(row.code),
-        name: String(row.name),
         videoUrl: String(row.video_url),
         createdAt: new Date(String(row.created_at)).toISOString(),
       })),
@@ -491,7 +489,6 @@ export const neonHackathonRepository: HackathonRepository = {
         role: String(row.role) as HackathonRole,
         teamId: row.team_id ? String(row.team_id) : null,
         teamCode: row.team_code ? String(row.team_code) : null,
-        teamName: row.team_name ? String(row.team_name) : null,
         name: String(row.name),
         birthDate: String(row.birth_date),
         phone: String(row.phone),
@@ -509,7 +506,8 @@ export const neonHackathonRepository: HackathonRepository = {
         linkedin: row.linkedin ? String(row.linkedin) : null,
         website: row.website ? String(row.website) : null,
         pitch: String(row.pitch),
-        achievements: String(row.achievements),
+        achievement1: String(row.achievement_1),
+        achievement2: String(row.achievement_2),
         topProject: String(row.top_project),
         topProjectRole: String(row.top_project_role),
         topProjectLink: row.top_project_link ? String(row.top_project_link) : null,
@@ -527,7 +525,6 @@ export const neonHackathonRepository: HackathonRepository = {
 type MemoryTeam = {
   id: string;
   code: string;
-  name: string;
   videoUrl: string;
   leaderRegistrationId?: string;
   createdAt: Date;
@@ -556,6 +553,12 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
   const resends = new Map<string, { count: number; startedAt: number }>();
   let seq = 0;
 
+  const leaderOf = (team: MemoryTeam | undefined): string | undefined => {
+    if (!team) return undefined;
+    const leader = registrations.find((r) => r.teamId === team.id && r.role === "leader");
+    return leader ? firstNameOf(leader.name) : undefined;
+  };
+
   const findReplay = (email: string, submissionId?: string) => {
     if (!submissionId) return undefined;
     return registrations.find((r) => r.submissionId === submissionId && r.email === email);
@@ -569,11 +572,11 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
       checkMockDbDown();
       const team = teams.find((t) => t.code === code);
       if (!team) return null;
-      const members = registrations.filter((r) => r.teamId === team.id);
+      const members = registrations.filter((r) => r.teamId === team.id && r.role === "leader").concat(registrations.filter((r) => r.teamId === team.id && r.role !== "leader"));
       return {
         id: team.id,
         code: team.code,
-        name: team.name,
+        leaderFirstName: leaderOf(team) ?? "",
         memberFirstNames: members.map((m) => firstNameOf(m.name)),
         memberCount: members.length,
         maxMembers: HACKATHON_MAX_TEAM_SIZE,
@@ -586,7 +589,7 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
       const replay = findReplay(input.email, input.submissionId);
       if (replay) {
         const team = teams.find((t) => t.id === replay.teamId);
-        return { kind: "replayed", teamCode: team?.code, teamName: team?.name };
+        return { kind: "replayed", teamCode: team?.code, leaderFirstName: leaderOf(team) };
       }
       if (registrations.some((r) => r.email === input.email)) return { kind: "duplicate" };
 
@@ -605,7 +608,6 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
       teams.push({
         id: teamId,
         code,
-        name: input.teamName ?? "",
         videoUrl: input.videoUrl ?? "",
         leaderRegistrationId: regId,
         createdAt: now,
@@ -617,7 +619,7 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
         status: "pending",
         createdAt: now,
       });
-      return { kind: "inserted", teamCode: code, teamName: input.teamName };
+      return { kind: "inserted", teamCode: code, leaderFirstName: firstNameOf(input.name) };
     },
 
     async insertMember(input) {
@@ -625,13 +627,13 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
       const replay = findReplay(input.email, input.submissionId);
       if (replay) {
         const team = teams.find((t) => t.id === replay.teamId);
-        return { kind: "replayed", teamCode: team?.code, teamName: team?.name };
+        return { kind: "replayed", teamCode: team?.code, leaderFirstName: leaderOf(team) };
       }
       const team = teams.find((t) => t.code === input.teamCode);
       if (!team) return { kind: "team_not_found" };
       if (registrations.some((r) => r.email === input.email)) return { kind: "duplicate" };
       const count = registrations.filter((r) => r.teamId === team.id).length;
-      if (count >= HACKATHON_MAX_TEAM_SIZE) return { kind: "team_full", teamName: team.name };
+      if (count >= HACKATHON_MAX_TEAM_SIZE) return { kind: "team_full", leaderFirstName: leaderOf(team) ?? "" };
 
       seq += 1;
       registrations.push({
@@ -641,7 +643,7 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
         status: "pending",
         createdAt: new Date(),
       });
-      return { kind: "inserted", teamCode: team.code, teamName: team.name };
+      return { kind: "inserted", teamCode: team.code, leaderFirstName: leaderOf(team) ?? "" };
     },
 
     async insertSolo(input) {
@@ -678,7 +680,7 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
         name: reg.name,
         role: reg.role,
         teamCode: team?.code,
-        teamName: team?.name,
+        leaderFirstName: leaderOf(team),
         locale: reg.locale,
       };
     },
@@ -693,7 +695,6 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
         teams: teams.map((t) => ({
           id: t.id,
           code: t.code,
-          name: t.name,
           videoUrl: t.videoUrl,
           createdAt: t.createdAt.toISOString(),
         })),
@@ -705,7 +706,6 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
             role: r.role,
             teamId: r.teamId,
             teamCode: team?.code ?? null,
-            teamName: team?.name ?? null,
             name: r.name,
             birthDate: r.birthDate,
             phone: r.phone,
@@ -723,7 +723,8 @@ export function createMemoryHackathonRepository(): HackathonRepository & {
             linkedin: r.linkedin ?? null,
             website: r.website ?? null,
             pitch: r.pitch,
-            achievements: r.achievements,
+            achievement1: r.achievement1,
+            achievement2: r.achievement2,
             topProject: r.topProject,
             topProjectRole: r.topProjectRole,
             topProjectLink: r.topProjectLink ?? null,

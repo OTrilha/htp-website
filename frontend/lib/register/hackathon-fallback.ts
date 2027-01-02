@@ -27,7 +27,7 @@ export function buildHackathonFallbackEmail(record: HackathonFallbackRecord) {
   const encoded = Buffer.from(JSON.stringify(record), "utf8").toString("base64");
   const roleLine =
     record.data.role === "leader"
-      ? "Papel: líder | Equipe: " + (record.data.teamName ?? "-") + " | Vídeo: " + (record.data.videoUrl ?? "-")
+      ? "Papel: líder | Vídeo: " + (record.data.videoUrl ?? "-")
       : record.data.role === "member"
         ? "Papel: integrante | Código da equipe: " + (record.data.teamCode ?? "-")
         : "Papel: sem equipe (solo)";

@@ -7,7 +7,7 @@ export class HackathonApiError extends Error {
     public code?: string,
     public issues?: Record<string, string>,
     public requestId?: string,
-    public teamName?: string,
+    public leaderFirstName?: string,
     public message_?: string,
   ) {
     super(`hackathon api ${status ?? "network"} ${code ?? ""}`);
@@ -19,7 +19,7 @@ export type HackathonSubmitResult = {
   duplicate: boolean;
   fallback: boolean;
   teamCode?: string;
-  teamName?: string;
+  leaderFirstName?: string;
   requestId?: string;
 };
 
@@ -57,7 +57,7 @@ export async function lookupHackathonTeamClient(code: string): Promise<{
       payload.error ?? "server",
       undefined,
       requestId,
-      payload.team?.name,
+      payload.team?.leaderFirstName,
     );
   }
   return { team: payload.team, requestId };
@@ -86,7 +86,7 @@ export async function submitHackathon(input: HackathonInput): Promise<HackathonS
       duplicate?: boolean;
       fallback?: boolean;
       teamCode?: string;
-      teamName?: string;
+      leaderFirstName?: string;
       issues?: Record<string, string>;
       error?: string;
       requestId?: string;
@@ -104,7 +104,7 @@ export async function submitHackathon(input: HackathonInput): Promise<HackathonS
         payload.error,
         payload.issues,
         requestId,
-        payload.teamName,
+        payload.leaderFirstName,
         payload.message,
       );
     }
@@ -114,7 +114,7 @@ export async function submitHackathon(input: HackathonInput): Promise<HackathonS
       duplicate: Boolean(payload.duplicate),
       fallback: Boolean(payload.fallback),
       teamCode: payload.teamCode,
-      teamName: payload.teamName,
+      leaderFirstName: payload.leaderFirstName,
       requestId,
     };
   }

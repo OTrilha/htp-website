@@ -53,7 +53,7 @@ import { HackathonResend } from "./hackathon-resend";
 import { HighSchoolYear } from "./high-school-year";
 
 type DoneState =
-  | { kind: "created"; role: HackathonRole; teamCode?: string; teamName?: string }
+  | { kind: "created"; role: HackathonRole; teamCode?: string; leaderFirstName?: string }
   | { kind: "duplicate" }
   | { kind: "fallback"; role: HackathonRole; requestId?: string }
   | { kind: "closed" };
@@ -192,7 +192,7 @@ export function HackathonForm({
         setLookupError({ message: c.lookup.notFound, whatsapp: false });
       } else if (code === "team_full") {
         setLookupError({
-          message: fill(c.lookup.full, { team: apiErr?.teamName ?? teamCodeInput.trim().toUpperCase() }),
+          message: apiErr?.leaderFirstName ? fill(c.lookup.full, { team: apiErr.leaderFirstName }) : c.lookup.fullGeneric,
           whatsapp: false,
         });
       } else {
@@ -223,7 +223,6 @@ export function HackathonForm({
     const value = (name: string) => String(data.get(name) ?? "");
     const body = {
       role,
-      teamName: role === "leader" ? value("teamName") : undefined,
       videoUrl: role === "leader" ? value("videoUrl") : undefined,
       teamCode: role === "member" ? confirmedTeam?.code ?? teamCodeInput : undefined,
       name: value("name"),
@@ -244,7 +243,8 @@ export function HackathonForm({
       linkedin: value("linkedin"),
       website: value("website"),
       pitch: value("pitch"),
-      achievements: value("achievements"),
+      achievement1: value("achievement1"),
+      achievement2: value("achievement2"),
       topProject: value("topProject"),
       topProjectRole: value("topProjectRole"),
       topProjectLink: value("topProjectLink"),
@@ -293,7 +293,7 @@ export function HackathonForm({
           kind: "created",
           role: result.role,
           teamCode: result.teamCode,
-          teamName: result.teamName,
+          leaderFirstName: result.leaderFirstName,
         });
       }
     } catch (error) {
@@ -318,7 +318,7 @@ export function HackathonForm({
         focusFirstError(formRef.current, serverIssues as Record<string, never>);
       } else if (code === "team_full") {
         setFormError({
-          message: fill(c.lookup.full, { team: apiErr?.teamName ?? confirmedTeam?.name ?? "" }),
+          message: (apiErr?.leaderFirstName ?? confirmedTeam?.leaderFirstName) ? fill(c.lookup.full, { team: apiErr?.leaderFirstName ?? confirmedTeam?.leaderFirstName ?? "" }) : c.lookup.fullGeneric,
           requestId: apiErr?.requestId,
           whatsapp: false,
         });
@@ -430,7 +430,6 @@ export function HackathonForm({
         ? "https://wa.me/?text=" +
           encodeURIComponent(
             fill(c.codeBox.whatsappShare, {
-              team: done.teamName ?? "",
               code: done.teamCode,
               url: teamUrl,
             }),
@@ -441,7 +440,7 @@ export function HackathonForm({
       done.role === "leader"
         ? c.success.leaderTitle
         : done.role === "member"
-          ? fill(c.success.memberTitle, { team: done.teamName ?? "" })
+          ? fill(c.success.memberTitle, { team: done.leaderFirstName ?? "" })
           : c.success.soloTitle;
 
     const bodyText =
@@ -650,17 +649,17 @@ export function HackathonForm({
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="m-0 text-lg font-bold text-white">
-              {fill(c.lookup.confirmedTitle, { team: confirmedTeam.name })}
+              {fill(c.lookup.confirmedTitle, { team: confirmedTeam.leaderFirstName })}
             </p>
             <span className="font-mono text-sm font-bold text-htp-blue">{confirmedTeam.code}</span>
           </div>
-          <p className="m-0 text-sm text-[#bbb]">
-            {fill(c.lookup.confirmedMembers, {
-              count: String(confirmedTeam.memberCount),
-              max: String(confirmedTeam.maxMembers),
-              names: confirmedTeam.memberFirstNames.join(", "),
-            })}
-          </p>
+          {confirmedTeam.memberFirstNames.some((_, index) => index > 0) ? (
+            <p className="m-0 text-sm text-[#bbb]">
+              {fill(c.lookup.confirmedMembers, {
+                names: confirmedTeam.memberFirstNames.slice(1).join(", "),
+              })}
+            </p>
+          ) : null}
           <button
             type="button"
             onClick={() => {
@@ -693,14 +692,6 @@ export function HackathonForm({
         {role === "leader" ? (
           <section className="flex flex-col gap-5 rounded-[24px] border border-[#2a2a2a] bg-[#0b0b0b] p-6 sm:p-7">
             <h2 className="m-0 text-lg font-bold text-white">{c.teamSection.heading}</h2>
-            <Field
-              name="teamName"
-              label={c.teamSection.teamName}
-              placeholder={c.teamSection.teamNamePlaceholder}
-              error={errors.teamName as never}
-              maxLength={80}
-              required
-            />
             <div className="flex flex-col gap-2 rounded-2xl border border-[#262626] bg-black p-4">
               <p className="m-0 text-sm font-bold text-htp-blue">{c.teamSection.videoTitle}</p>
               <p className="m-0 text-sm leading-relaxed text-[#ccc]">{c.teamSection.videoPrompt}</p>
@@ -711,6 +702,7 @@ export function HackathonForm({
               placeholder={c.teamSection.videoPlaceholder}
               hint={c.teamSection.videoHint}
               error={errors.videoUrl as never}
+              errorMessage={errors.videoUrl === "invalid_video_url" ? c.teamSection.videoError : undefined}
               type="url"
               maxLength={400}
               required
@@ -951,10 +943,20 @@ export function HackathonForm({
           </div>
 
           <Field
-            name="achievements"
-            label={c.fields.achievements}
+            name="achievement1"
+            label={c.fields.achievement1}
             hint={c.fields.achievementsHint}
-            error={errors.achievements as never}
+            error={errors.achievement1 as never}
+            textarea
+            maxLength={2000}
+            required
+          />
+
+          <Field
+            name="achievement2"
+            label={c.fields.achievement2}
+            hint={c.fields.achievementsHint}
+            error={errors.achievement2 as never}
             textarea
             maxLength={2000}
             required

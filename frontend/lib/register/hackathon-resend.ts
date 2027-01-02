@@ -75,7 +75,7 @@ export async function resendHackathonConfirmation(
       ...buildHackathonConfirmationEmail({
         name: recipient.name,
         role: recipient.role,
-        teamName: recipient.teamName,
+        leaderFirstName: recipient.leaderFirstName,
         teamCode: recipient.teamCode,
         locale: recipient.locale,
       }),

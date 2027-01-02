@@ -4,8 +4,7 @@
 create table if not exists hackathon_teams (
   id                      uuid primary key default gen_random_uuid(),
   code                    text        not null unique, -- format HTP-XXXX (no 0/O/1/I)
-  name                    text        not null,
-  video_url               text        not null,        -- YouTube, Google Drive or Loom
+  video_url               text        not null,        -- YouTube (unlisted), canonical https://www.youtube.com/watch?v=<id>
   leader_registration_id  uuid,
   created_at              timestamptz not null default now(),
 
@@ -40,7 +39,8 @@ create table if not exists hackathon_registrations (
 
   -- Selection questions
   pitch                       text        not null,
-  achievements                text        not null,
+  achievement_1               text        not null,
+  achievement_2               text        not null,
   top_project                 text        not null,
   top_project_role            text        not null,
   top_project_link            text,

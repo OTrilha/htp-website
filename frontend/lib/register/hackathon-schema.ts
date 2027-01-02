@@ -46,23 +46,33 @@ function valueWithScheme(value: string) {
   return /^https?:\/\//i.test(value) ? value : "https://" + value;
 }
 
-const VIDEO_HOSTS = new Set([
-  "youtube.com",
-  "www.youtube.com",
-  "m.youtube.com",
-  "youtu.be",
-  "drive.google.com",
-  "loom.com",
-  "www.loom.com",
-]);
+const YOUTUBE_HOSTS = new Set(["youtube.com", "www.youtube.com", "m.youtube.com"]);
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 
-/** Accepts YouTube, Google Drive or Loom links (unlisted allowed). */
-export function isAllowedVideoUrl(raw: string): boolean {
-  const url = parseWebUrl(raw.trim());
-  if (!url) return false;
+/** Accepts YouTube watch, youtu.be and Shorts links and returns the canonical watch URL. */
+export function normalizeYoutubeUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (trimmed.includes("\\")) return null;
+  const url = parseWebUrl(trimmed);
+  if (!url || url.port) return null;
   const host = url.hostname.toLowerCase();
-  if (!VIDEO_HOSTS.has(host)) return false;
-  return url.pathname.length > 1;
+  let id: string | null = null;
+  if (host === "youtu.be") {
+    id = /^\/([^/]+)\/?$/.exec(url.pathname)?.[1] ?? null;
+  } else if (YOUTUBE_HOSTS.has(host)) {
+    if (url.pathname === "/watch") {
+      const values = url.searchParams.getAll("v");
+      id = values.length === 1 ? values[0] : null;
+    } else {
+      id = /^\/shorts\/([^/]+)\/?$/.exec(url.pathname)?.[1] ?? null;
+    }
+  }
+  if (!id || !YOUTUBE_ID.test(id)) return null;
+  return "https://www.youtube.com/watch?v=" + id;
+}
+
+export function isAllowedVideoUrl(raw: string): boolean {
+  return normalizeYoutubeUrl(raw) !== null;
 }
 
 const text = (max: number) =>
@@ -207,8 +217,7 @@ const pitch = z
 export const hackathonSchema = z
   .object({
     role: z.enum(HACKATHON_ROLES, { error: "required" }),
-    // Team fields: teamName & videoUrl for leader, teamCode for member.
-    teamName: optionalText(80),
+    // Team fields: videoUrl for leader, teamCode for member.
     videoUrl: optionalText(400),
     teamCode: optionalText(20),
 
@@ -235,7 +244,8 @@ export const hackathonSchema = z
 
     // Selection questions
     pitch,
-    achievements: text(2000),
+    achievement1: text(2000),
+    achievement2: text(2000),
     topProject: text(2000),
     topProjectRole: text(300),
     topProjectLink: optionalWebsite,
@@ -252,9 +262,6 @@ export const hackathonSchema = z
   })
   .superRefine((value, ctx) => {
     if (value.role === "leader") {
-      if (!value.teamName) {
-        ctx.addIssue({ code: "custom", path: ["teamName"], message: "required" });
-      }
       if (!value.videoUrl) {
         ctx.addIssue({ code: "custom", path: ["videoUrl"], message: "required" });
       } else if (!isAllowedVideoUrl(value.videoUrl)) {
@@ -284,8 +291,7 @@ export const hackathonSchema = z
   .transform((value) => ({
     ...value,
     teamCode: value.role === "member" && value.teamCode ? normalizeTeamCode(value.teamCode) : undefined,
-    teamName: value.role === "leader" ? value.teamName : undefined,
-    videoUrl: value.role === "leader" && value.videoUrl ? valueWithScheme(value.videoUrl) : undefined,
+    videoUrl: value.role === "leader" && value.videoUrl ? (normalizeYoutubeUrl(value.videoUrl) ?? undefined) : undefined,
     course: value.level === "high_school" ? undefined : value.course,
     currentPeriod: LEVELS_WITH_OPTIONAL_COURSE.includes(value.level) ? undefined : value.currentPeriod,
     expectedGraduation: LEVELS_WITH_OPTIONAL_COURSE.includes(value.level) ? undefined : value.expectedGraduation,

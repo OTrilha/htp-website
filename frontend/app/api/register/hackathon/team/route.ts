@@ -15,7 +15,7 @@ function json(body: unknown, status: number, requestId: string) {
 
 /**
  * GET /api/register/hackathon/team?code=HTP-XXXX
- * Validates a team code and returns the team name and current members' first names.
+ * Validates a team code and returns the leader's first name and current members' first names.
  * 200 { ok: true, team, requestId }
  * 400 { error: "invalid_code", requestId }
  * 404 { error: "team_not_found", requestId }

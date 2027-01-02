@@ -37,12 +37,12 @@ function closedResponse(locale: unknown, requestId: string) {
 
 /**
  * POST /api/register/hackathon
- * 201 { ok: true, role, teamCode?, teamName?, requestId }
+ * 201 { ok: true, role, teamCode?, leaderFirstName?, requestId }
  * 200 { ok: true, role, duplicate: true, requestId }
  * 202 { ok: true, role, fallback: true, requestId }
  * 400 { error, issues?, requestId }
  * 404 { error: "team_not_found", requestId }
- * 409 { error: "team_full", teamName, requestId }
+ * 409 { error: "team_full", leaderFirstName, requestId }
  * 410 { error: "closed", message, requestId }
  * 5xx { error, message, requestId }
  */
@@ -124,7 +124,7 @@ export async function POST(request: Request) {
       if (result.reason === "team_not_found") {
         return json({ error: "team_not_found", requestId }, 404, requestId);
       }
-      return json({ error: "team_full", teamName: result.teamName, requestId }, 409, requestId);
+      return json({ error: "team_full", leaderFirstName: result.leaderFirstName, requestId }, 409, requestId);
     }
     if ("fallback" in result && result.fallback) {
       log.warn("hackathon.fallback_response", { durationMs: done(), role: result.role });

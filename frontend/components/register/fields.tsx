@@ -21,6 +21,7 @@ type FieldProps = {
   label: string;
   error?: IssueCode;
   hint?: string;
+  errorMessage?: string;
   textarea?: boolean;
 } & React.InputHTMLAttributes<HTMLInputElement> &
   React.TextareaHTMLAttributes<HTMLTextAreaElement>;
@@ -30,6 +31,7 @@ export function Field({
   label,
   error,
   hint,
+  errorMessage,
   textarea,
   ...props
 }: FieldProps) {
@@ -57,7 +59,7 @@ export function Field({
         id={`${id}-msg`}
         className={`m-0 text-sm ${error ? "text-[#ff6b7a]" : "text-[#8a8a8a]"}`}
       >
-        {error ? t.apply.errors[error] : hint}
+        {error ? (errorMessage ?? t.apply.errors[error]) : hint}
       </p>
     </div>
   );

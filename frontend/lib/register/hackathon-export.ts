@@ -51,7 +51,6 @@ export function buildHackathonCsvs(
 
   const teamHeaders = [
     "code",
-    "name",
     "video_url",
     "member_count",
     "capacity",
@@ -71,7 +70,6 @@ export function buildHackathonCsvs(
     const leader = members.find((m) => m.role === "leader");
     return [
       team.code,
-      team.name,
       team.videoUrl,
       count,
       `${count} de ${HACKATHON_MAX_TEAM_SIZE}`,
@@ -88,7 +86,6 @@ export function buildHackathonCsvs(
     "id",
     "role",
     "team_code",
-    "team_name",
     "status",
     "name",
     "email",
@@ -108,7 +105,8 @@ export function buildHackathonCsvs(
     "linkedin",
     "website",
     "pitch",
-    "achievements",
+    "achievement_1",
+    "achievement_2",
     "top_project",
     "top_project_role",
     "top_project_link",
@@ -123,7 +121,6 @@ export function buildHackathonCsvs(
     r.id,
     r.role,
     r.teamCode ?? "",
-    r.teamName ?? "",
     r.status,
     r.name,
     r.email,
@@ -143,7 +140,8 @@ export function buildHackathonCsvs(
     r.linkedin ?? "",
     r.website ?? "",
     r.pitch,
-    r.achievements,
+    r.achievement1,
+    r.achievement2,
     r.topProject,
     r.topProjectRole,
     r.topProjectLink ?? "",

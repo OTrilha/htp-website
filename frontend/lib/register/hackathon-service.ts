@@ -21,9 +21,9 @@ import {
 import { HONEYPOT_FIELD, type HackathonData, type HackathonRole } from "./hackathon-schema";
 
 export type HackathonRegistrationResult =
-  | { ok: true; role: HackathonRole; duplicate: boolean; replayed?: boolean; teamCode?: string; teamName?: string }
+  | { ok: true; role: HackathonRole; duplicate: boolean; replayed?: boolean; teamCode?: string; leaderFirstName?: string }
   | { ok: true; role: HackathonRole; duplicate: false; fallback: true }
-  | { ok: false; reason: "closed" | "team_not_found" | "team_full"; teamName?: string };
+  | { ok: false; reason: "closed" | "team_not_found" | "team_full"; leaderFirstName?: string };
 
 export type HackathonServiceDeps = {
   repository?: HackathonRepository;
@@ -87,7 +87,6 @@ export async function lookupHackathonTeam(
 function toInsertInput(data: HackathonData, now: Date, userAgent?: string): HackathonInsertInput {
   return {
     role: data.role,
-    teamName: data.teamName,
     videoUrl: data.videoUrl,
     teamCode: data.teamCode,
     email: data.email,
@@ -108,7 +107,8 @@ function toInsertInput(data: HackathonData, now: Date, userAgent?: string): Hack
     linkedin: data.linkedin,
     website: data.website,
     pitch: data.pitch,
-    achievements: data.achievements,
+    achievement1: data.achievement1,
+    achievement2: data.achievement2,
     topProject: data.topProject,
     topProjectRole: data.topProjectRole,
     topProjectLink: data.topProjectLink,
@@ -127,7 +127,7 @@ function toInsertInput(data: HackathonData, now: Date, userAgent?: string): Hack
 
 /** Sends the hackathon confirmation email. Never throws: the DB is the source of truth. */
 export async function sendHackathonConfirmation(
-  data: { email: string; name: string; role: HackathonRole; teamName?: string; teamCode?: string; locale: "pt" | "en" },
+  data: { email: string; name: string; role: HackathonRole; leaderFirstName?: string; teamCode?: string; locale: "pt" | "en" },
   deps: { repository?: HackathonRepository; email?: EmailProvider; now?: Date; log?: Logger } = {},
 ): Promise<boolean> {
   const log = deps.log ?? logger;
@@ -154,7 +154,7 @@ export async function sendHackathonConfirmation(
     message = buildHackathonConfirmationEmail({
       name: data.name,
       role: data.role,
-      teamName: data.teamName,
+      leaderFirstName: data.leaderFirstName,
       teamCode: data.teamCode,
       locale: data.locale,
     });
@@ -257,7 +257,7 @@ export async function registerHackathon(
   }
   if (outcome.kind === "team_full") {
     log.info("hackathon.team_full");
-    return { ok: false, reason: "team_full", teamName: outcome.teamName };
+    return { ok: false, reason: "team_full", leaderFirstName: outcome.leaderFirstName };
   }
   if (outcome.kind === "duplicate") {
     log.info("hackathon.duplicate");
@@ -271,7 +271,7 @@ export async function registerHackathon(
       duplicate: false,
       replayed: true,
       teamCode: outcome.teamCode,
-      teamName: outcome.teamName,
+      leaderFirstName: outcome.leaderFirstName,
     };
   }
 
@@ -281,7 +281,7 @@ export async function registerHackathon(
       email: data.email,
       name: data.name,
       role: data.role,
-      teamName: outcome.teamName,
+      leaderFirstName: outcome.leaderFirstName,
       teamCode: outcome.teamCode,
       locale: data.locale,
     },
@@ -293,7 +293,7 @@ export async function registerHackathon(
     role: data.role,
     duplicate: false,
     teamCode: outcome.teamCode,
-    teamName: outcome.teamName,
+    leaderFirstName: outcome.leaderFirstName,
   };
 }
 

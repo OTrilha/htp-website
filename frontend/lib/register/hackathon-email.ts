@@ -14,13 +14,13 @@ function escapeHtml(value: string): string {
 export function buildHackathonConfirmationEmail({
   name,
   role,
-  teamName,
+  leaderFirstName,
   teamCode,
   locale,
 }: {
   name: string;
   role: HackathonRole;
-  teamName?: string;
+  leaderFirstName?: string;
   teamCode?: string;
   locale: "pt" | "en";
 }) {
@@ -31,9 +31,9 @@ export function buildHackathonConfirmationEmail({
   if (locale === "en") {
     const roleParagraph =
       role === "leader" && teamCode
-        ? `Your team "${teamName ?? ""}" was created. Share the code ${teamCode} with up to 3 teammates so they can join at ${teamUrl} (choose "Join a team"). Teams have 3 to 4 people.`
+        ? `Your team was created. Share the code ${teamCode} with up to 3 teammates so they can join at ${teamUrl} (choose "Join a team"). Teams have 3 to 4 people.`
         : role === "member"
-          ? `You joined team "${teamName ?? ""}"${teamCode ? " (" + teamCode + ")" : ""}.`
+          ? `You joined ${leaderFirstName ?? ""}’s team${teamCode ? " (" + teamCode + ")" : ""}.`
           : "You registered solo. Our team will group solo applicants into teams before selection.";
 
     const paragraphs = [
@@ -57,9 +57,9 @@ export function buildHackathonConfirmationEmail({
 
   const roleParagraph =
     role === "leader" && teamCode
-      ? `Sua equipe "${teamName ?? ""}" foi criada. Compartilhe o código ${teamCode} com até 3 colegas para entrarem em ${teamUrl} (opção "Entrar numa equipe"). As equipes têm de 3 a 4 pessoas.`
+      ? `Sua equipe foi criada. Compartilhe o código ${teamCode} com até 3 colegas para entrarem em ${teamUrl} (opção "Entrar numa equipe"). As equipes têm de 3 a 4 pessoas.`
       : role === "member"
-        ? `Você entrou na equipe "${teamName ?? ""}"${teamCode ? " (" + teamCode + ")" : ""}.`
+        ? `Você entrou na equipe de ${leaderFirstName ?? ""}${teamCode ? " (" + teamCode + ")" : ""}.`
         : "Você se inscreveu sem equipe. A organização vai montar os times com quem se inscreveu sozinho.";
 
   const paragraphs = [

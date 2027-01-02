@@ -9,11 +9,11 @@ export const HACKATHON_DRAFT_KEY = "htp-hackathon-draft-v1";
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const HACKATHON_DRAFT_FIELDS = [
-  "teamName", "videoUrl", "teamCode",
+  "videoUrl", "teamCode",
   "name", "birthDate", "email", "phone", "city", "state", "birthState",
   "level", "institution", "course", "currentPeriod", "expectedGraduation",
   "shirt", "github", "linkedin", "website",
-  "pitch", "achievements", "topProject", "topProjectRole", "topProjectLink", "extraAnswer",
+  "pitch", "achievement1", "achievement2", "topProject", "topProjectRole", "topProjectLink", "extraAnswer",
 ] as const;
 
 export type HackathonDraft = {

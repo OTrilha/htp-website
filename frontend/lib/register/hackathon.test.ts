@@ -8,6 +8,7 @@ import { generatedStudentFields, generatedTestCpf } from "@/lib/register/day1-te
 
 import type { EmailProvider } from "./day1-email";
 import { generateTeamCode, isValidTeamCode, normalizeTeamCode, TEAM_CODE_REGEX } from "./hackathon-code";
+import { buildHackathonConfirmationEmail } from "./hackathon-email";
 import { buildHackathonCsvs } from "./hackathon-export";
 import { buildHackathonFallbackEmail, parseHackathonFallbackRecords, type HackathonFallbackRecord } from "./hackathon-fallback";
 import { createMemoryHackathonRepository } from "./hackathon-repository";
@@ -37,7 +38,8 @@ function validPerson(overrides: Record<string, unknown> = {}) {
     linkedin: "linkedin.com/in/analima",
     website: "analima.dev",
     pitch: makePitch(260),
-    achievements: "Medalha na OBI e liderança de projeto de extensão com 200 estudantes.",
+    achievement1: "Medalha na OBI.",
+    achievement2: "Liderei um projeto de extensão com 200 estudantes.",
     topProject: "Plataforma de monitoria aberta para calouros de computação.",
     topProjectRole: "Backend e arquitetura de banco de dados",
     topProjectLink: "https://github.com/analima/monitoria",
@@ -88,19 +90,58 @@ describe("Hackathon schema validation", () => {
     expect(hackathonIssuesOf(validPerson({ pitch: makePitch(351) }))?.pitch).toBe("pitch_too_long");
   });
 
-  it("accepts YouTube, Google Drive and Loom video URLs and rejects others", () => {
-    expect(isAllowedVideoUrl("https://youtu.be/dQw4w9WgXcQ")).toBe(true);
-    expect(isAllowedVideoUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")).toBe(true);
-    expect(isAllowedVideoUrl("https://drive.google.com/file/d/123abc/view")).toBe(true);
-    expect(isAllowedVideoUrl("https://www.loom.com/share/abcdef123456")).toBe(true);
-    expect(isAllowedVideoUrl("https://vimeo.com/123456")).toBe(false);
-    expect(isAllowedVideoUrl("https://youtube.com/")).toBe(false);
+  it("accepts only supported YouTube video URLs and stores the canonical URL", () => {
+    const valid = [
+      "https://youtu.be/dQw4w9WgXcQ",
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "https://youtube.com/shorts/dQw4w9WgXcQ?feature=share",
+      "https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=10",
+      "youtu.be/dQw4w9WgXcQ",
+      "  http://youtube.com/watch?list=PL123&v=dQw4w9WgXcQ#t=5  ",
+      "https://youtu.be/dQw4w9WgXcQ?si=tracking"
+    ];
+    const invalid = [
+      "https://drive.google.com/file/d/123abc/view",
+      "https://www.loom.com/share/abcdef123456",
+      "https://vimeo.com/123456",
+      "https://youtube.com/",
+      "https://youtube.com/watch",
+      "https://youtube.com/watch?v=short",
+      "https://youtube.com/watch?v=dQw4w9WgXcQ&v=abcdefghijk",
+      "https://youtube.com/embed/dQw4w9WgXcQ",
+      "https://youtube.com/playlist?list=dQw4w9WgXcQ",
+      "https://youtube.com/@canal",
+      "https://notyoutube.com/watch?v=dQw4w9WgXcQ",
+      "https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ",
+      "https://evil.com/youtu.be/dQw4w9WgXcQ",
+      "https://user@youtube.com/watch?v=dQw4w9WgXcQ",
+      "https://youtube.com:8443/watch?v=dQw4w9WgXcQ",
+      "https://youtu.be/dQw4w9WgXcQ/extra",
+      "javascript:alert(1)"
+    ];
+    for (const videoUrl of valid) {
+      expect(isAllowedVideoUrl(videoUrl), videoUrl).toBe(true);
+      expect(hackathonSchema.parse(validPerson({ role: "leader", videoUrl })).videoUrl).toBe("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    }
+    for (const videoUrl of invalid) {
+      expect(isAllowedVideoUrl(videoUrl), videoUrl).toBe(false);
+      expect(hackathonIssuesOf(validPerson({ role: "leader", videoUrl }))?.videoUrl, videoUrl).toBe("invalid_video_url");
+    }
   });
 
-  it("requires teamName and videoUrl for leader, teamCode for member, and neither for solo", () => {
+  it("requires two separate achievements in every registration mode", () => {
+    for (const mode of ["leader", "member", "solo"]) {
+      const base = { role: mode, videoUrl: "https://youtu.be/dQw4w9WgXcQ", teamCode: "HTP-ABCD" };
+      expect(hackathonIssuesOf(validPerson({ ...base, achievement1: "" }))).toEqual({ achievement1: "required" });
+      expect(hackathonIssuesOf(validPerson({ ...base, achievement2: "   " }))).toEqual({ achievement2: "required" });
+    }
+  });
+
+  it("requires videoUrl for leader, teamCode for member, and neither for solo", () => {
     const leaderErr = hackathonIssuesOf(validPerson({ role: "leader" }));
-    expect(leaderErr?.teamName).toBe("required");
-    expect(leaderErr?.videoUrl).toBe("required");
+    expect(leaderErr).toEqual({ videoUrl: "required" });
+    const legacy = hackathonSchema.parse(validPerson({ role: "leader", teamName: "Nome antigo", videoUrl: "https://youtu.be/dQw4w9WgXcQ" }));
+    expect(legacy).not.toHaveProperty("teamName");
 
     const memberErr = hackathonIssuesOf(validPerson({ role: "member" }));
     expect(memberErr?.teamCode).toBe("required");
@@ -112,8 +153,7 @@ describe("Hackathon schema validation", () => {
     for (const mode of ["leader", "member", "solo"]) {
       const parsed = hackathonSchema.parse(validPerson({
         role: mode,
-        teamName: "Equipe Teste",
-        videoUrl: "https://youtu.be/demo12345",
+        videoUrl: "https://youtu.be/demo1234567",
         teamCode: "HTP-ABCD",
         level: "high_school",
         institution: "Escola Exemplo",
@@ -171,17 +211,17 @@ describe("Hackathon end-to-end mock flow", () => {
           role: "leader",
           name: "Ana Lider",
           email: "ana.lider@example.com",
-          teamName: "Byte Busters",
-          videoUrl: "https://youtu.be/demo12345",
+          videoUrl: "https://youtu.be/demo1234567",
           submissionId: subLeader,
         }),
       ),
     );
     expect(leaderRes.status).toBe(201);
-    const leaderBody = (await leaderRes.json()) as { ok: boolean; teamCode: string; teamName: string; requestId: string };
+    const leaderBody = (await leaderRes.json()) as { ok: boolean; teamCode: string; leaderFirstName: string; requestId: string };
     expect(leaderBody.ok).toBe(true);
     expect(leaderBody.teamCode).toMatch(TEAM_CODE_REGEX);
-    expect(leaderBody.teamName).toBe("Byte Busters");
+    expect(leaderBody.leaderFirstName).toBe("Ana");
+    expect(leaderBody).not.toHaveProperty("teamName");
     const teamCode = leaderBody.teamCode;
 
     // 1b. Idempotent replay with same submissionId returns same teamCode
@@ -192,8 +232,7 @@ describe("Hackathon end-to-end mock flow", () => {
           role: "leader",
           name: "Ana Lider",
           email: "ana.lider@example.com",
-          teamName: "Byte Busters",
-          videoUrl: "https://youtu.be/demo12345",
+          videoUrl: "https://youtu.be/demo1234567",
           submissionId: subLeader,
         }),
       ),
@@ -201,13 +240,14 @@ describe("Hackathon end-to-end mock flow", () => {
     expect(replayRes.status).toBe(201);
     expect((await replayRes.json()).teamCode).toBe(teamCode);
 
-    // 2. Team lookup shows team name and leader first name
+    // 2. Team lookup shows leader and member first names
     const lookupRes = await teamLookupGet(
       new Request("http://localhost/api/register/hackathon/team?code=" + teamCode),
     );
     expect(lookupRes.status).toBe(200);
-    const lookupBody = (await lookupRes.json()) as { team: { name: string; memberFirstNames: string[]; memberCount: number } };
-    expect(lookupBody.team.name).toBe("Byte Busters");
+    const lookupBody = (await lookupRes.json()) as { team: { leaderFirstName: string; memberFirstNames: string[]; memberCount: number } };
+    expect(lookupBody.team.leaderFirstName).toBe("Ana");
+    expect(lookupBody.team).not.toHaveProperty("name");
     expect(lookupBody.team.memberFirstNames).toEqual(["Ana"]);
     expect(lookupBody.team.memberCount).toBe(1);
 
@@ -348,8 +388,7 @@ describe("Hackathon CSV export", () => {
           role: "leader",
           name: "Ana Lider",
           email: "a@example.com",
-          teamName: "Time Pequeno",
-          videoUrl: "https://youtu.be/abc123",
+          videoUrl: "https://youtu.be/abc12345678",
         }),
       ),
       {},
@@ -382,7 +421,14 @@ describe("Hackathon CSV export", () => {
       totalSolos: 1,
       totalRegistrations: 3,
     });
-    expect(withoutCpf.teamsCsv).toContain("HTP-ABCD,Time Pequeno");
+    expect(teams[0]).not.toHaveProperty("name");
+    expect(withoutCpf.teamsCsv).toContain("HTP-ABCD,https://www.youtube.com/watch?v=abc12345678,");
+    expect(withoutCpf.teamsCsv.split("\r\n")[0]).not.toMatch(/(^|,)name(,|$)/);
+    expect(withoutCpf.registrationsCsv).not.toContain("team_name");
+    for (const content of [withoutCpf.registrationsCsv, withoutCpf.solosCsv]) {
+      expect(content).toContain(",pitch,achievement_1,achievement_2,top_project,");
+      expect(content).toContain(",Medalha na OBI.,Liderei um projeto de extensão com 200 estudantes.,");
+    }
     expect(withoutCpf.teamsCsv).toContain("2 de 4");
     expect(withoutCpf.teamsCsv).toContain("incompleta (< 3),sim");
     expect(withoutCpf.registrationsCsv).not.toContain(",cpf,");
@@ -432,5 +478,17 @@ describe("Hackathon high school persistence and export", () => {
       expect(content).toContain("high_school,Escola Exemplo,,3º ano,2027-12,");
       expect(content).not.toContain("Valor antigo");
     }
+  });
+});
+
+describe("Hackathon confirmation emails", () => {
+  it("identifies teams by code for leaders and by the leader's first name for members", () => {
+    const leader = buildHackathonConfirmationEmail({ name: "Ana Lider", role: "leader", teamCode: "HTP-ABCD", leaderFirstName: "Ana", locale: "pt" });
+    expect(leader.text).toContain("HTP-ABCD");
+    expect(leader.text).not.toContain('equipe "');
+    const member = buildHackathonConfirmationEmail({ name: "Bruno Membro", role: "member", teamCode: "HTP-ABCD", leaderFirstName: "Ana", locale: "pt" });
+    expect(member.text).toContain("Você entrou na equipe de Ana");
+    const memberEn = buildHackathonConfirmationEmail({ name: "Bruno Membro", role: "member", teamCode: "HTP-ABCD", leaderFirstName: "Ana", locale: "en" });
+    expect(memberEn.text).toContain("You joined Ana’s team");
   });
 });
