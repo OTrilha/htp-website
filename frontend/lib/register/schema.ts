@@ -24,6 +24,7 @@ export const YES_NO = ["yes", "no"] as const;
 export const ISSUE_CODES = [
   "required",
   "too_long",
+  "too_short",
   "invalid_email",
   "invalid_url",
   "invalid_youtube",
