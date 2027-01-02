@@ -343,7 +343,7 @@ export function HackathonForm({
 
   const day1Link = (
     <p className="m-0 text-[15px] text-[#8a8a8a]">
-      <Link href="/register/day1" className="font-semibold text-white underline decoration-htp-blue underline-offset-4">
+      <Link href="/register/open-day" className="font-semibold text-white underline decoration-htp-blue underline-offset-4">
         {c.day1Link}
       </Link>
     </p>

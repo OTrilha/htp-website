@@ -26,7 +26,7 @@ export function buildHackathonConfirmationEmail({
 }) {
   const firstName = name.trim().split(/\s+/)[0] || name.trim();
   const teamUrl = new URL("/register/team", siteConfig.url + "/").toString();
-  const day1Url = new URL("/register/day1", siteConfig.url + "/").toString();
+  const day1Url = new URL("/register/open-day", siteConfig.url + "/").toString();
 
   if (locale === "en") {
     const roleParagraph =
