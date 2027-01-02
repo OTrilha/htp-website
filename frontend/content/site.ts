@@ -29,7 +29,7 @@ export const siteConfig = {
   event: {
     name: "Hack The Path 2027",
     description:
-      "Dois dias de evento presencial e gratuito para estudantes. No dia 20, palestras, talks e stands de empresas, aberto a todos. No dia 21, o hackathon, com participantes selecionados, mentoria, pitches e premiação.",
+      "Dois dias de evento presencial e gratuito para estudantes. No dia 20, palestras, talks e stands de empresas. No dia 21, o hackathon, com participantes selecionados, mentoria, pitches e premiação.",
     startDate: "2027-02-20",
     endDate: "2027-02-21",
     // The venue contract is not signed yet, so the site names only the metro
@@ -43,8 +43,6 @@ export const siteConfig = {
     website: "https://www.hackthepath.com.br",
     instagram: "https://instagram.com/trilhaufpb",
     instagramEvent: "https://instagram.com/hackthepath",
-    /** Day 1 (open day) registration lives on Luma; the site form is only for the hackathon. */
-    openDayRegistration: "https://luma.com/wo01e2b9",
   },
   social: {
     twitter: "@trilhaufpb",

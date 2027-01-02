@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   // PostHog's ingestion API uses trailing slashes (/e/), which Next would
   // otherwise redirect away.
   skipTrailingSlashRedirect: true,
+  async redirects() {
+    return [
+      { source: "/register/day1", destination: "/register/open-day", permanent: true },
+      { source: "/register/day1/", destination: "/register/open-day", permanent: true },
+    ];
+  },
   async rewrites() {
     // Static assets and remote config come from the asset host; the catch-all
     // must stay last or it swallows both.

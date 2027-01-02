@@ -55,3 +55,7 @@ public/         Static assets (images, fonts)
 ## Deployment
 
 Deployed on [Vercel](https://vercel.com).
+
+## Inscrição do Dia 1
+
+A inscrição do dia aberto agora é feita no site, em `/register/open-day`. Fluxo, regra de aprovação, variáveis de ambiente e como testar: [DAY1-REGISTRATION.md](DAY1-REGISTRATION.md).

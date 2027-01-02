@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
+import { formatDay1Recipients } from "@/content/day1";
 import { privacyConfig } from "@/content/privacy";
 import { siteConfig } from "@/content/site";
 import { fill } from "@/lib/fill";
@@ -25,11 +26,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PrivacyPage() {
-  const { t } = await getCopy();
+  const { locale, t } = await getCopy();
   const p = t.privacy;
   const values = {
     name: siteConfig.name,
     months: privacyConfig.dataRetentionMonthsAfterEvent,
+    sponsors: formatDay1Recipients(locale),
   };
 
   return (

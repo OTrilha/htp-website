@@ -22,7 +22,7 @@ const COPY: Record<"pt" | "en", Chapter[]> = {
     {
       key: "dias",
       title: ["Um dia para conectar.", "Outro para construir."],
-      body: ["Dia 1, palestras e empresas, aberto a todos.", "Dia 2, hackathon exclusivo, 100 selecionados."],
+      body: ["Dia 1, palestras e empresas.", "Dia 2, hackathon exclusivo, 100 selecionados."],
     },
     { key: "subir", title: "Hackeie o seu caminho.", body: "Gratuito. De estudantes, para estudantes." },
   ],
@@ -32,7 +32,7 @@ const COPY: Record<"pt" | "en", Chapter[]> = {
     {
       key: "dias",
       title: ["One day to connect.", "Another to build."],
-      body: ["Day 1, talks and companies, open to everyone.", "Day 2, exclusive hackathon, 100 selected."],
+      body: ["Day 1, talks and companies.", "Day 2, exclusive hackathon, 100 selected."],
     },
     { key: "subir", title: "Hack your own path.", body: "Free. By students, for students." },
   ],
