@@ -3,6 +3,7 @@ import { z } from "zod";
 import { HONEYPOT_FIELD, ISSUE_CODES, LEVELS, type IssueCode } from "@/lib/register/schema";
 
 import { isValidCpf } from "./day1-cpf";
+import { isHighSchoolYear, withoutHighSchoolCourse } from "./education";
 
 /**
  * Contract for POST /api/register/day1 (open day registration, replacing Luma).
@@ -152,7 +153,7 @@ const checkbox = z
   .optional()
   .transform((value) => value === true || value === "on" || value === "true");
 
-export const day1Schema = z
+const day1BaseSchema = z
   .object({
     name: text(120).refine((value) => /\S+\s+\S+/.test(value), { error: "full_name" }),
     email,
@@ -179,16 +180,23 @@ export const day1Schema = z
   .superRefine((value, ctx) => {
     if (!LEVELS_WITH_OPTIONAL_COURSE.includes(value.level)) {
       if (!value.institution) ctx.addIssue({ code: "custom", path: ["institution"], message: "required" });
-      if (!value.course) ctx.addIssue({ code: "custom", path: ["course"], message: "required" });
+      if (value.level !== "high_school" && !value.course) ctx.addIssue({ code: "custom", path: ["course"], message: "required" });
       if (!value.currentPeriod) ctx.addIssue({ code: "custom", path: ["currentPeriod"], message: "required" });
+      else if (value.level === "high_school" && !isHighSchoolYear(value.currentPeriod)) {
+        ctx.addIssue({ code: "custom", path: ["currentPeriod"], message: "invalid" });
+      }
       if (!value.expectedGraduation) ctx.addIssue({ code: "custom", path: ["expectedGraduation"], message: "required" });
     }
   })
   .transform((value) =>
     LEVELS_WITH_OPTIONAL_COURSE.includes(value.level)
       ? { ...value, currentPeriod: undefined, expectedGraduation: undefined }
-      : value,
+      : value.level === "high_school"
+        ? { ...value, course: undefined }
+        : value,
   );
+
+export const day1Schema = z.preprocess(withoutHighSchoolCourse, day1BaseSchema);
 
 export type Day1Input = z.input<typeof day1Schema>;
 export type Day1Data = z.output<typeof day1Schema>;
