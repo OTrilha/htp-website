@@ -298,6 +298,7 @@ const pt = {
       headingLine1: "Inscrição no",
       headingLine2: "hackathon",
       ruleNote: "Equipes de 3 a 4 pessoas. Se você não tiver equipe, pode se inscrever sozinho e a organização monta os times.",
+      soloNote: "Se você for aprovado, a gente usa o que você contou na inscrição pra encontrar pessoas com um perfil parecido com o seu e montar o grupo em que você tem mais chance de se encaixar bem.",
       choiceHeading: "Como você quer se inscrever?",
       changeMode: "Trocar opção",
       modes: {
@@ -909,6 +910,7 @@ const en: Copy = {
       headingLine1: "Hackathon",
       headingLine2: "registration",
       ruleNote: "Teams of 3 to 4 people. If you don't have a team, you can apply solo and we will form teams later.",
+      soloNote: "If you're selected, we'll use what you told us in your application to find people with a profile similar to yours and put together the team where you're most likely to fit in well.",
       choiceHeading: "How would you like to register?",
       changeMode: "Change option",
       modes: {

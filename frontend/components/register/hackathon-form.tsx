@@ -338,7 +338,7 @@ export function HackathonForm({
   };
 
   const ruleNote = (
-    <p className="m-0 border-l-2 border-htp-blue pl-4 text-[15px] leading-relaxed text-[#ccc]">{c.ruleNote}</p>
+    <p className="m-0 border-l-2 border-htp-blue pl-4 text-[15px] leading-relaxed text-[#ccc]">{role === "solo" ? c.soloNote : c.ruleNote}</p>
   );
 
   const day1Link = (
