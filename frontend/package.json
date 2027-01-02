@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "approve:day1": "tsx scripts/approve-day1.ts",
-    "reimport:day1": "tsx scripts/reimport-day1-fallback.ts"
+    "reimport:day1": "tsx scripts/reimport-day1-fallback.ts",
+    "export:hackathon": "tsx scripts/export-hackathon.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

@@ -26,6 +26,16 @@ export type AnalyticsEvents = {
   day1_submit_fallback: Record<string, never>;
   day1_submit_error: { code: string };
   day1_resend_requested: Record<string, never>;
+  // Day 2 hackathon funnel. No personal data.
+  hackathon_form_viewed: Record<string, never>;
+  hackathon_mode_selected: { role: string };
+  hackathon_team_lookup: { outcome: string };
+  hackathon_submit_attempt: { role: string };
+  hackathon_submit_success: { role: string };
+  hackathon_submit_duplicate: { role: string };
+  hackathon_submit_fallback: { role: string };
+  hackathon_submit_error: { code: string; role: string };
+  hackathon_resend_requested: Record<string, never>;
   faq_opened: { question: string; position: number };
   section_viewed: { section: string };
   sponsor_clicked: { sponsor: string };
