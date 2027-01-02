@@ -99,7 +99,7 @@ describe("Day 1 education fields and links", () => {
       expect(parsed).toMatchObject({ institution: "Escola Exemplo", currentPeriod, expectedGraduation: "2027-12" });
       expect(parsed.course).toBeUndefined();
     }
-    expect(day1Schema.parse({ ...body, level: "high_school", course: "x".repeat(121), currentPeriod: "2º ano" }).course).toBeUndefined();
+    expect(day1Schema.parse({ ...body, level: "high_school", course: "Curso antigo", currentPeriod: "2º ano" }).course).toBeUndefined();
     expect(day1IssuesOf({ ...body, level: "high_school", course: "", currentPeriod: "5" })).toEqual({ currentPeriod: "invalid" });
     expect(day1IssuesOf({ ...body, level: "high_school", currentPeriod: "1º ano", expectedGraduation: "2027" })).toEqual({
       expectedGraduation: "invalid_month",
@@ -144,6 +144,12 @@ describe("Day 1 education fields and links", () => {
     expect(parsed.consentEstudar).toBe(false);
     expect(day1Schema.parse({ ...body, consentEstudar: true }).consentSponsors).toBe(false);
     expect(day1DataRecipients).not.toContain("Fundação Estudar");
+    expect(copy.pt.apply.day1.estudarConsent).toBe("Se eu for selecionado, aceito compartilhar meu nome, e-mail, CPF, estado de nascimento, curso, faculdade, período e previsão de conclusão com a Fundação Estudar, para o processo seletivo do Líderes Estudar. Os dados ficam com a Estudar por até 24 meses. Opcional.");
+    expect(copy.en.apply.day1.estudarConsent).toBe("If I am selected, I agree to share my name, email, CPF, state of birth, major, university, current term and expected graduation date with Fundação Estudar, for the Líderes Estudar selection process. Estudar will keep the data for up to 24 months. Optional.");
+    expect(copy.pt.privacy.sections.purpose.body).toContain("Somente se você for selecionado e tiver marcado a opção separada e opcional da Fundação Estudar");
+    expect(copy.en.privacy.sections.purpose.body).toContain("Only if you are selected and have selected the separate, optional Fundação Estudar checkbox");
+    expect(copy.pt.privacy.sections.retention.body).toContain("apenas os dados dos participantes selecionados que deram consentimento");
+
     for (const term of ["nome", "e-mail", "CPF", "estado de nascimento", "curso", "faculdade", "período", "previsão de conclusão", "Líderes Estudar", "24 meses"]) {
       expect(copy.pt.apply.day1.estudarConsent).toContain(term);
       expect(copy.pt.privacy.sections.purpose.body + copy.pt.privacy.sections.retention.body).toContain(term);

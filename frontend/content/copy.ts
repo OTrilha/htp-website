@@ -235,7 +235,7 @@ const pt = {
         },
         sponsorsConsent:
           "Aceito que meus dados sejam compartilhados com {sponsors} para recrutamento e contato sobre oportunidades. É opcional e não afeta minha inscrição.",
-        estudarConsent: "Aceito compartilhar meu nome, e-mail, CPF, estado de nascimento, curso, faculdade, período e previsão de conclusão com a Fundação Estudar, para que ela me conheça e me cadastre no processo seletivo do programa Líderes Estudar e envie comunicações relativas a esse processo seletivo. A Fundação Estudar manterá esses dados somente pelo tempo necessário a essa finalidade, até o encerramento do ciclo seletivo do Líderes Estudar relacionado ao fast track do evento ou por 24 meses, o que ocorrer primeiro, salvo se eu estabelecer uma relação própria com a Fundação Estudar. É opcional e não afeta minha inscrição.",
+        estudarConsent: "Se eu for selecionado, aceito compartilhar meu nome, e-mail, CPF, estado de nascimento, curso, faculdade, período e previsão de conclusão com a Fundação Estudar, para o processo seletivo do Líderes Estudar. Os dados ficam com a Estudar por até 24 meses. Opcional.",
         submit: "Enviar inscrição",
         submitting: "Enviando...",
         success: {
@@ -451,7 +451,7 @@ const pt = {
       },
       purpose: {
         title: "Finalidade do tratamento",
-        body: "Utilizamos o endereço de e-mail para enviar avisos sobre a abertura das inscrições do hackathon e, futuramente, para processar inscrições de equipes participantes. No Dia 1, usamos os dados da inscrição para processar seu pedido e entrar em contato por e-mail sobre sua participação. Somente se você marcar a opção separada e opcional da Fundação Estudar, compartilharemos com ela exclusivamente seu nome, e-mail, CPF, estado de nascimento, curso, faculdade, período e previsão de conclusão, para conhecer participantes, cadastrá-los no processo seletivo do programa Líderes Estudar e enviar comunicações relativas a esse processo seletivo. Recusar não afeta a inscrição.",
+        body: "Utilizamos o endereço de e-mail para enviar avisos sobre a abertura das inscrições do hackathon e, futuramente, para processar inscrições de equipes participantes. No Dia 1, usamos os dados da inscrição para processar seu pedido e entrar em contato por e-mail sobre sua participação. Somente se você for selecionado e tiver marcado a opção separada e opcional da Fundação Estudar, compartilharemos com ela exclusivamente seu nome, e-mail, CPF, estado de nascimento, curso, faculdade, período e previsão de conclusão, para o processo seletivo do programa Líderes Estudar. Recusar não afeta a inscrição.",
       },
       legalBasis: {
         title: "Base legal",
@@ -467,7 +467,7 @@ const pt = {
       },
       retention: {
         title: "Prazo de retenção",
-        body: "Os dados serão mantidos por até {months} meses após a realização do evento e, em seguida, excluídos, salvo obrigação legal em contrário. A Fundação Estudar manterá os dados compartilhados com ela somente pelo tempo necessário à finalidade informada, até o encerramento do ciclo seletivo do Líderes Estudar relacionado ao fast track do evento ou por 24 meses, o que ocorrer primeiro, salvo se o titular estabelecer uma relação própria com a Fundação Estudar, quando valerá a política de privacidade dela. Você pode revogar esse consentimento a qualquer momento pelo e-mail hackthepath@otrilha.com; repassaremos o pedido em até 5 dias, e a Fundação Estudar eliminará os dados em até 10 dias do recebimento.",
+        body: "Os dados serão mantidos por até {months} meses após a realização do evento e, em seguida, excluídos, salvo obrigação legal em contrário. A Fundação Estudar receberá apenas os dados dos participantes selecionados que deram consentimento e manterá esses dados por até 24 meses. Você pode revogar esse consentimento a qualquer momento pelo e-mail hackthepath@otrilha.com; repassaremos o pedido em até 5 dias, e a Fundação Estudar eliminará os dados em até 10 dias do recebimento.",
       },
       rights: {
         title: "Direitos do titular",
@@ -722,7 +722,7 @@ const en: Copy = {
         },
         sponsorsConsent:
           "I agree to share my data with {sponsors} for recruiting and contact about opportunities. This is optional and does not affect my registration.",
-        estudarConsent: "I agree to share my name, email, CPF, state of birth, major, university, current term and expected graduation date with Fundação Estudar, so that it can get to know me, register me for the Líderes Estudar program selection process and send communications about that selection process. Fundação Estudar will keep this data only for as long as necessary for this purpose, until the end of the Líderes Estudar selection cycle related to the event's fast track or for 24 months, whichever comes first, unless I establish my own relationship with Fundação Estudar. This is optional and does not affect my registration.",
+        estudarConsent: "If I am selected, I agree to share my name, email, CPF, state of birth, major, university, current term and expected graduation date with Fundação Estudar, for the Líderes Estudar selection process. Estudar will keep the data for up to 24 months. Optional.",
         submit: "Submit registration",
         submitting: "Sending...",
         success: {
@@ -938,7 +938,7 @@ const en: Copy = {
       },
       purpose: {
         title: "Purpose of processing",
-        body: "We use your email address to send updates about the opening of hackathon registration and, later, to process registrations from participating teams. For Day 1, we use the registration data to process your request and contact you by email about your participation. Only if you select the separate, optional Fundação Estudar checkbox will we share exclusively your name, email, CPF, state of birth, major, university, current term and expected graduation date with it, to get to know participants, register them for the Líderes Estudar program selection process and send communications about that selection process. Declining does not affect your registration.",
+        body: "We use your email address to send updates about the opening of hackathon registration and, later, to process registrations from participating teams. For Day 1, we use the registration data to process your request and contact you by email about your participation. Only if you are selected and have selected the separate, optional Fundação Estudar checkbox will we share exclusively your name, email, CPF, state of birth, major, university, current term and expected graduation date with it, for the Líderes Estudar program selection process. Declining does not affect your registration.",
       },
       legalBasis: {
         title: "Legal basis",
@@ -954,7 +954,7 @@ const en: Copy = {
       },
       retention: {
         title: "Retention period",
-        body: "Data is kept for up to {months} months after the event takes place and then deleted, unless the law requires otherwise. Fundação Estudar will keep the data shared with it only for as long as necessary for the stated purpose, until the end of the Líderes Estudar selection cycle related to the event's fast track or for 24 months, whichever comes first, unless the person establishes their own relationship with Fundação Estudar, in which case its privacy policy will apply. You can withdraw this consent at any time by emailing hackthepath@otrilha.com; we will forward the request within 5 days, and Fundação Estudar will delete the data within 10 days of receiving it.",
+        body: "Data is kept for up to {months} months after the event takes place and then deleted, unless the law requires otherwise. Fundação Estudar will receive only the data of selected participants who gave consent and will keep this data for up to 24 months. You can withdraw this consent at any time by emailing hackthepath@otrilha.com; we will forward the request within 5 days, and Fundação Estudar will delete the data within 10 days of receiving it.",
       },
       rights: {
         title: "Your rights",

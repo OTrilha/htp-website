@@ -3,7 +3,7 @@ import { z } from "zod";
 import { HONEYPOT_FIELD, ISSUE_CODES, LEVELS, type IssueCode } from "@/lib/register/schema";
 
 import { isValidCpf } from "./day1-cpf";
-import { isHighSchoolYear, withoutHighSchoolCourse } from "./education";
+import { isHighSchoolYear } from "./education";
 
 /**
  * Contract for POST /api/register/day1 (open day registration, replacing Luma).
@@ -153,7 +153,7 @@ const checkbox = z
   .optional()
   .transform((value) => value === true || value === "on" || value === "true");
 
-const day1BaseSchema = z
+export const day1Schema = z
   .object({
     name: text(120).refine((value) => /\S+\s+\S+/.test(value), { error: "full_name" }),
     email,
@@ -195,8 +195,6 @@ const day1BaseSchema = z
         ? { ...value, course: undefined }
         : value,
   );
-
-export const day1Schema = z.preprocess(withoutHighSchoolCourse, day1BaseSchema);
 
 export type Day1Input = z.input<typeof day1Schema>;
 export type Day1Data = z.output<typeof day1Schema>;
