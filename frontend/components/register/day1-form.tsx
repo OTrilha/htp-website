@@ -27,6 +27,7 @@ import {
 } from "@/lib/register/day1-schema";
 
 import { Day1Resend } from "./day1-resend";
+import { HighSchoolYear } from "./high-school-year";
 import {
   Choice,
   Field,
@@ -152,7 +153,7 @@ export function Day1Form({
       state: value("state") || undefined,
       level: value("level") || undefined,
       institution: value("institution"),
-      course: value("course"),
+      course: value("level") === "high_school" ? "" : value("course"),
       currentPeriod: value("currentPeriod"),
       expectedGraduation: value("expectedGraduation"),
       linkedin: value("linkedin"),
@@ -401,36 +402,50 @@ export function Day1Form({
           name="level"
           label={c.fields.level}
           options={LEVELS.map((value) => ({ value, label: t.apply.application.levels[value] }))}
-          onChange={setLevel}
+          onChange={(next) => {
+            setLevel(next);
+            setErrors((current) => {
+              const rest = { ...current };
+              delete rest.course;
+              delete rest.currentPeriod;
+              return rest;
+            });
+          }}
           error={errors.level as never}
         />
 
         <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
           <Field
             name="institution"
-            label={courseOptional ? `${c.fields.institution} ${c.optional}` : c.fields.institution}
+            label={level === "high_school" ? c.fields.highSchoolInstitution : courseOptional ? `${c.fields.institution} ${c.optional}` : c.fields.institution}
             error={errors.institution as never}
             autoComplete="organization"
             maxLength={120}
           />
-          <Field
-            name="course"
-            label={courseOptional ? c.fields.courseOptional : c.fields.course}
-            error={errors.course as never}
-            maxLength={120}
-          />
+          {level === "high_school" ? null : (
+            <Field
+              name="course"
+              label={courseOptional ? c.fields.courseOptional : c.fields.course}
+              error={errors.course as never}
+              maxLength={120}
+            />
+          )}
           {courseOptional ? null : (
             <>
-              <Field
-                name="currentPeriod"
-                label={c.fields.currentPeriod}
-                error={errors.currentPeriod as never}
-                placeholder={c.fields.currentPeriodPlaceholder}
-                maxLength={60}
-              />
+              {level === "high_school" ? (
+                <HighSchoolYear error={errorText(errors.currentPeriod)} />
+              ) : (
+                <Field
+                  name="currentPeriod"
+                  label={c.fields.currentPeriod}
+                  error={errors.currentPeriod as never}
+                  placeholder={c.fields.currentPeriodPlaceholder}
+                  maxLength={60}
+                />
+              )}
               <Field
                 name="expectedGraduation"
-                label={c.fields.expectedGraduation}
+                label={level === "high_school" ? c.fields.highSchoolGraduation : c.fields.expectedGraduation}
                 error={errors.expectedGraduation as never}
                 placeholder={c.fields.expectedGraduationPlaceholder}
                 inputMode="numeric"

@@ -33,6 +33,10 @@ O e-mail é guardado em minúsculas e é único, então serve para cruzar com as
 
 ## Dados
 
+### Ensino médio
+Quando o nível de ensino é ensino médio, o campo de curso não aparece e `course` é gravado como null. A instituição se chama "Escola". `current_period` guarda o ano escolar ("1º ano", "2º ano" ou "3º ano"), e `expected_graduation` guarda a previsão de conclusão do ensino médio, no mesmo formato MM/AAAA. Os outros níveis não mudam. As mesmas colunas são reutilizadas, sem alteração na estrutura do banco.
+
+
 Tabela day1_registrations, em db/day1_registrations.sql, no mesmo Neon da waitlist (DATABASE_URL). Aplique o arquivo antes de abrir as inscrições. Ele também adiciona as colunas novas com ALTER TABLE ... ADD COLUMN IF NOT EXISTS, caso uma versão anterior da tabela já exista. Nada foi aplicado ainda.
 
 Status: pending, approved, waitlist, declined, cancelled.
