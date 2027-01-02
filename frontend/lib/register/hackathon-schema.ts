@@ -8,6 +8,7 @@ import {
 import { HONEYPOT_FIELD, ISSUE_CODES, LEVELS, SHIRTS } from "@/lib/register/schema";
 
 import { isValidCpf } from "./day1-cpf";
+import { isHighSchoolYear } from "./education";
 import { DAY1_ISSUE_CODES, LEVELS_WITH_OPTIONAL_COURSE, UFS } from "./day1-schema";
 import { isValidTeamCode, normalizeTeamCode } from "./hackathon-code";
 
@@ -269,8 +270,11 @@ export const hackathonSchema = z
     }
     if (!LEVELS_WITH_OPTIONAL_COURSE.includes(value.level)) {
       if (!value.institution) ctx.addIssue({ code: "custom", path: ["institution"], message: "required" });
-      if (!value.course) ctx.addIssue({ code: "custom", path: ["course"], message: "required" });
+      if (value.level !== "high_school" && !value.course) ctx.addIssue({ code: "custom", path: ["course"], message: "required" });
       if (!value.currentPeriod) ctx.addIssue({ code: "custom", path: ["currentPeriod"], message: "required" });
+      else if (value.level === "high_school" && !isHighSchoolYear(value.currentPeriod)) {
+        ctx.addIssue({ code: "custom", path: ["currentPeriod"], message: "invalid" });
+      }
       if (!value.expectedGraduation) ctx.addIssue({ code: "custom", path: ["expectedGraduation"], message: "required" });
     }
     if (hackathonExtraQuestion.enabled && hackathonExtraQuestion.required && !value.extraAnswer) {
@@ -282,6 +286,7 @@ export const hackathonSchema = z
     teamCode: value.role === "member" && value.teamCode ? normalizeTeamCode(value.teamCode) : undefined,
     teamName: value.role === "leader" ? value.teamName : undefined,
     videoUrl: value.role === "leader" && value.videoUrl ? valueWithScheme(value.videoUrl) : undefined,
+    course: value.level === "high_school" ? undefined : value.course,
     currentPeriod: LEVELS_WITH_OPTIONAL_COURSE.includes(value.level) ? undefined : value.currentPeriod,
     expectedGraduation: LEVELS_WITH_OPTIONAL_COURSE.includes(value.level) ? undefined : value.expectedGraduation,
   }));

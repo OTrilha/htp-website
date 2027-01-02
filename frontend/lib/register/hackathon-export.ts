@@ -135,7 +135,7 @@ export function buildHackathonCsvs(
     r.state,
     r.educationLevel,
     r.institution ?? "",
-    r.course ?? "",
+    r.educationLevel === "high_school" ? "" : (r.course ?? ""),
     r.currentPeriod ?? "",
     r.expectedGraduation ?? "",
     r.shirtSize,

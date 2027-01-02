@@ -13,7 +13,8 @@ export const HACKATHON_PITCH_TARGET_MAX = 300;
 export const HACKATHON_PITCH_MIN_WORDS = 200;
 export const HACKATHON_PITCH_MAX_WORDS = 350;
 
-export const HACKATHON_CONSENT_VERSION = "v1";
+// v2: shorter Estudar consent, shared only if selected.
+export const HACKATHON_CONSENT_VERSION = "v2";
 
 /**
  * Optional hook for one extra selection question (e.g. partner/AI question).

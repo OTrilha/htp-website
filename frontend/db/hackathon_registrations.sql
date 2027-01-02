@@ -30,8 +30,8 @@ create table if not exists hackathon_registrations (
   -- Education & profile
   education_level             text        not null, -- high_school | technical | undergrad | graduate | graduated
   institution                 text,
-  course                      text,
-  current_period              text,
+  course                      text,                        -- null for high school
+  current_period              text,                        -- high school: 1º ano | 2º ano | 3º ano
   expected_graduation         text        check (expected_graduation is null or expected_graduation ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'),
   shirt_size                  text        not null check (shirt_size in ('pp', 'p', 'm', 'g', 'gg', 'xgg')),
   github                      text,

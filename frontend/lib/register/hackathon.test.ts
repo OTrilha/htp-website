@@ -1,3 +1,4 @@
+import { getHackathonRepository } from "./hackathon-repository";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { POST as registerPost } from "@/app/api/register/hackathon/route";
@@ -105,6 +106,36 @@ describe("Hackathon schema validation", () => {
     expect(memberErr?.teamCode).toBe("required");
 
     expect(hackathonIssuesOf(validPerson({ role: "solo" }))).toBeNull();
+  });
+
+  it("adapts education fields for high school in every registration mode", () => {
+    for (const mode of ["leader", "member", "solo"]) {
+      const parsed = hackathonSchema.parse(validPerson({
+        role: mode,
+        teamName: "Equipe Teste",
+        videoUrl: "https://youtu.be/demo12345",
+        teamCode: "HTP-ABCD",
+        level: "high_school",
+        institution: "Escola Exemplo",
+        course: undefined,
+        currentPeriod: "2º ano",
+        expectedGraduation: "12/2027",
+      }));
+      expect(parsed).toMatchObject({ institution: "Escola Exemplo", currentPeriod: "2º ano", expectedGraduation: "2027-12" });
+      expect(parsed.course).toBeUndefined();
+    }
+    expect(hackathonSchema.parse(validPerson({ level: "high_school", course: "Antigo", currentPeriod: "1º ano" })).course).toBeUndefined();
+    expect(hackathonIssuesOf(validPerson({ level: "high_school", currentPeriod: "" }))).toEqual({ currentPeriod: "required" });
+    expect(hackathonIssuesOf(validPerson({ level: "high_school", currentPeriod: "5" }))).toEqual({ currentPeriod: "invalid" });
+    expect(hackathonIssuesOf(validPerson({ level: "high_school", currentPeriod: "3º ano", expectedGraduation: "2027" }))).toEqual({
+      expectedGraduation: "invalid_month",
+    });
+    for (const level of ["technical", "undergrad", "graduate"]) {
+      expect(hackathonIssuesOf(validPerson({ level, course: "" }))).toEqual({ course: "required" });
+      expect(hackathonSchema.parse(validPerson({ level, currentPeriod: "5" }))).toMatchObject({
+        course: "Ciência da Computação", currentPeriod: "5",
+      });
+    }
   });
 
   it("rejects invalid CPF and birthDate", () => {
@@ -362,5 +393,44 @@ describe("Hackathon CSV export", () => {
     const withCpf = buildHackathonCsvs(teams, registrations, { withCpf: true });
     expect(withCpf.registrationsCsv).toContain(",cpf,");
     expect(withCpf.registrationsCsv).toContain(generatedStudentFields.cpf);
+  });
+});
+
+describe("Hackathon high school persistence and export", () => {
+  beforeAll(() => {
+    vi.stubEnv("NEXT_PUBLIC_REGISTER_MOCK", "1");
+    vi.stubEnv("HACKATHON_REGISTRATION_CLOSES_AT", "2030-01-01");
+  });
+  afterAll(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("saves a null course and exports the school year", async () => {
+    const repository = getHackathonRepository();
+    const valid = validPerson({
+      email: "ensino.medio@example.com",
+      level: "high_school",
+      institution: "Escola Exemplo",
+      course: "Curso antigo",
+      currentPeriod: "3º ano",
+      expectedGraduation: "12/2027",
+      consentEstudar: true,
+    });
+    const response = await registerPost(postJson("http://localhost/api/register/hackathon", valid));
+    expect(response.status).toBe(201);
+
+    const invalid = await registerPost(postJson("http://localhost/api/register/hackathon", {
+      ...valid, email: "ensino.medio.invalido@example.com", currentPeriod: "5º período",
+    }));
+    expect(invalid.status).toBe(400);
+
+    const { teams, registrations } = await repository.exportAll();
+    const row = registrations.find((r) => r.email === "ensino.medio@example.com")!;
+    expect(row).toMatchObject({ course: null, currentPeriod: "3º ano", expectedGraduation: "2027-12" });
+    const csv = buildHackathonCsvs(teams, [{ ...row, course: "Valor antigo" }]);
+    for (const content of [csv.solosCsv, csv.registrationsCsv]) {
+      expect(content).toContain("high_school,Escola Exemplo,,3º ano,2027-12,");
+      expect(content).not.toContain("Valor antigo");
+    }
   });
 });

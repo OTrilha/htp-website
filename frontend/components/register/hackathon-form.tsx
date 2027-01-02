@@ -50,6 +50,7 @@ import {
   secondaryButton,
 } from "./fields";
 import { HackathonResend } from "./hackathon-resend";
+import { HighSchoolYear } from "./high-school-year";
 
 type DoneState =
   | { kind: "created"; role: HackathonRole; teamCode?: string; teamName?: string }
@@ -235,7 +236,7 @@ export function HackathonForm({
       birthState: value("birthState") || undefined,
       level: value("level") || undefined,
       institution: value("institution"),
-      course: value("course"),
+      course: value("level") === "high_school" ? "" : value("course"),
       currentPeriod: value("currentPeriod"),
       expectedGraduation: value("expectedGraduation"),
       shirt: value("shirt") || undefined,
@@ -813,40 +814,61 @@ export function HackathonForm({
             name="level"
             label={d1.fields.level}
             options={LEVELS.map((value) => ({ value, label: t.apply.application.levels[value] }))}
-            onChange={setLevel}
+            onChange={(next) => {
+              setLevel(next);
+              setErrors((current) => {
+                const rest = { ...current };
+                delete rest.course;
+                delete rest.currentPeriod;
+                return rest;
+              });
+            }}
             error={errors.level as never}
           />
 
           <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <Field
               name="institution"
-              label={courseOptional ? d1.fields.institution : d1.fields.institution}
+              label={level === "high_school" ? d1.fields.highSchoolInstitution : d1.fields.institution}
               error={errors.institution as never}
               maxLength={120}
               required={!courseOptional}
             />
-            <Field
-              name="course"
-              label={courseOptional ? d1.fields.courseOptional : d1.fields.course}
-              error={errors.course as never}
-              maxLength={120}
-              required={!courseOptional}
-            />
+            {level === "high_school" ? null : (
+              <Field
+                name="course"
+                label={courseOptional ? d1.fields.courseOptional : d1.fields.course}
+                error={errors.course as never}
+                maxLength={120}
+                required={!courseOptional}
+              />
+            )}
           </div>
 
           {courseOptional ? null : (
             <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-              <Field
-                name="currentPeriod"
-                label={d1.fields.currentPeriod}
-                placeholder="Ex.: 5º período"
-                error={errors.currentPeriod as never}
-                maxLength={60}
-                required
-              />
+              {level === "high_school" ? (
+                <HighSchoolYear
+                  error={errorText(errors.currentPeriod)}
+                  required
+                  readSavedYear={() => {
+                    const draft = readHackathonDraft();
+                    return draft?.fields.level === "high_school" ? draft.fields.currentPeriod : undefined;
+                  }}
+                />
+              ) : (
+                <Field
+                  name="currentPeriod"
+                  label={d1.fields.currentPeriod}
+                  placeholder="Ex.: 5º período"
+                  error={errors.currentPeriod as never}
+                  maxLength={60}
+                  required
+                />
+              )}
               <Field
                 name="expectedGraduation"
-                label={d1.fields.expectedGraduation}
+                label={level === "high_school" ? d1.fields.highSchoolGraduation : d1.fields.expectedGraduation}
                 placeholder="MM/AAAA"
                 error={errors.expectedGraduation as never}
                 inputMode="numeric"
